@@ -182,7 +182,7 @@ Rama: `feat/001-navigation`.
 Rama: `feat/001-errors-a11y`.
 
 1. [—] ~~Toaster único.~~ Eliminada por D-104: el `<Toaster>` se queda en `AppSidebarLayout`.
-2. [ ] **Páginas de error.** Tests (Pest feature): 403, 404 y 500 conservan su código y renderizan `errors/Error`; el
+2. [x] **Páginas de error.** Tests (Pest feature): 403, 404 y 500 conservan su código y renderizan `errors/Error`; el
        404 de un recurso inexistente y el de un recurso de otro team son idénticos (componente, props y texto), con
        owner como actor (D-073). Después, `handleExceptionsUsing()` en `AppServiceProvider` y `pages/errors/Error.vue`
        con su layout mínimo. Mutation check: si el 404 de otro team recibe una prop distinta, el test falla.
