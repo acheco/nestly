@@ -553,6 +553,18 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
         - La viñeta «Tests first» del Workflow remite a D-106.
         - El párrafo de mutation checks de «Testing conventions» se reescribe según los niveles 1 y 2, y deja de exigirlos en todas las guardas de CI.
 
+### D-107 · Aviso de sesión expirada en las pantallas de autenticación sin `status`
+- **Fecha:** 2026-12-14
+- **Estado:** aprobada (2026-12-14).
+- **Contexto:** D-104 pide el aviso del 419 en línea en las pantallas de autenticación, pero hoy solo muestran `status` Login, ForgotPassword y VerifyEmail. La caracterización de la 7.5 muestra adónde termina un 419 en las demás. Register y ResetPassword siguen siendo válidas tras expirar la sesión (el token de reseteo vive en `password_reset_tokens` y caduca a los 60 minutos, no con la sesión). TwoFactorChallenge rebota al login si la sesión expiró, porque pierde `login.id`. ConfirmPassword rebota al login si la sesión expiró, y sigue siendo válida si solo caducó el token. Se valoraron tres opciones: `status` en las cuatro pantallas (A), siempre al login con `status` (B), que pierde el formulario de Register y el enlace de ResetPassword, y una mixta (C), que en la práctica acaba en A con reglas por pantalla.
+- **Decisión:** opción A. Register, ResetPassword, ConfirmPassword y TwoFactorChallenge reciben `status` y lo muestran en línea, como Login. Las siete pantallas de autenticación muestran `status` con un componente compartido, `AuthStatus.vue`, en el color del token `text-muted` (`text-muted-foreground`), no en `text-green-600`.
+- **Consecuencias:**
+    - `FortifyServiceProvider` pasa `status` a las vistas de Register, ResetPassword, ConfirmPassword y TwoFactorChallenge.
+    - `AuthStatus.vue` lo usan las siete pantallas: Login, ForgotPassword, VerifyEmail, Register, ResetPassword, ConfirmPassword y TwoFactorChallenge.
+    - Todos los mensajes de `status` usan `text-muted`, incluidos los de éxito que hoy son verdes (por ejemplo, el enlace de restablecimiento enviado).
+    - Tests feature del prop `status` en las cuatro pantallas nuevas.
+    - Constitución: sin cambios.
+
 
 
 ---
