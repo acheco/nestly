@@ -103,14 +103,14 @@ miembro cuyo rol no permite la acción (D-105).
 
 ## 5. Criterios de calidad
 
-- **Tests primero.** Todo cambio de código empieza por un test que falla.
+- **Tests primero,** según el nivel de la tarea (D-106).
 - **Tests de feature con Pest** sobre PostgreSQL real, nunca SQLite.
 - **Frontend y E2E:** cada criterio se prueba en el nivel más barato: Vitest para funciones puras, Pest feature para
   HTTP y tests de navegador solo para lo que necesita layout o JavaScript (D-094).
 - **Accesibilidad:** toda la UI cumple WCAG 2.2 AA, y se verifica con tests, no solo con axe (D-095).
 - **Rutas de error:** cada test de error comprueba que saldos y filas quedaron intactos.
 - **Mutation checks:** los tests que protegen seguridad o dinero se validan rompiendo a propósito el código que
-  protegen, confirmando que fallan y revirtiendo.
+  protegen, confirmando que fallan y revirtiendo (D-106).
 - **Tests cross-team** con el rol más privilegiado como actor, para que un chequeo de rol no esconda un filtro de team
   ausente (D-073).
 - **Sin umbral de cobertura** (D-088).

@@ -523,6 +523,38 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - Un miembro quitado de un team que abre un enlace viejo ve «Página no encontrada».
     - Constitución: la matriz de permisos y la regla de aislamiento entre teams citan D-105.
 
+### D-106 · Rigor de pruebas por nivel de riesgo
+- **Fecha:** 2026-12-14
+- **Estado:** aprobada (2026-12-14).
+- **Contexto:** Cada tarea lleva el mismo rigor de pruebas, sea dinero o el ajuste de una página: rojo guardado, mutation checks y tests de navegador. Eso alarga mucho una app que todavía no tiene usuarios. La constitución (§5) ya reserva los mutation checks para seguridad y dinero, pero el CLAUDE.md los exige también en las guardas de CI, y en la práctica se aplican a todo.
+- **Decisión:** el plan de cada tarea declara su nivel y lo justifica en una línea. El nivel se aprueba junto con el plan.
+    - Nivel 1, crítico: dinero y saldos, aislamiento entre teams, privacidad (cuentas privadas, viewBalance) y autorización por rol.
+        - Tests primero, con el rojo guardado.
+        - Las rutas de error comprueban saldos y filas.
+        - Los tests cross-team usan owner o admin como actor.
+        - Mutation check obligatorio.
+    - Nivel 2, estándar: reglas de negocio no críticas, validación, respuestas HTTP, guardas de CI y accesibilidad.
+        - Tests primero, con el rojo guardado.
+        - Mutation check solo si un test nuevo pasa en verde desde el principio, porque ese test nunca ha demostrado que pueda fallar.
+        - Tests de navegador solo para lo que necesita layout o JavaScript (D-094).
+    - Nivel 3, bajo: textos, estilos, maquetación, la página de muestra y tareas de documentación o mantenimiento.
+        - Sin tests nuevos.
+        - Verificación manual descrita en el resumen.
+        - Si el cambio toca un comportamiento que ya tiene tests, esos tests se corren en verde.
+    - Para todos los niveles: el reviewer se ejecuta al cerrar la tarea (D-101), ci:check corre en el pre-push (D-100) y no se borra ningún test existente sin aprobación.
+- **Consecuencias:**
+    - Si hay duda sobre el nivel de una tarea, se elige el más alto de los dos.
+    - En el nivel 3, la check (c) del reviewer queda «N/A: nivel 3».
+    - Las tareas que quedan de la 001 serían de nivel 2: 7.3 (fallback del 500), 7.4 (503), 7.5 (419), 7.6 y 7.7 (accesibilidad).
+    - Constitución §5:
+        - «Tests primero» pasa a decir «según el nivel de la tarea (D-106)».
+        - La línea de mutation checks cita D-106.
+    - CLAUDE.md:
+        - La viñeta «Tests first» del Workflow remite a D-106.
+        - El párrafo de mutation checks de «Testing conventions» se reescribe según los niveles 1 y 2, y deja de exigirlos en todas las guardas de CI.
+
+
+
 ---
 
 ## Pendientes
