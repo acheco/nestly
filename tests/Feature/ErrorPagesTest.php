@@ -241,6 +241,23 @@ it('falls back to the static 500 view when the Inertia page cannot be rendered',
     expect(fn () => AssertableInertia::fromTestResponse($response))->toThrow(AssertionFailedError::class);
 });
 
+it('renders the static 503 view in Spanish while the app is in maintenance', function () {
+    // The array driver keeps maintenance mode in memory, so the test never writes storage/framework/down.
+    config(['app.maintenance.driver' => 'array']);
+    app()->maintenanceMode()->activate([]);
+
+    $response = $this->get(route('login'));
+
+    // Laravel's exception handler hands back the rendered view as a string, so assertViewIs()
+    // cannot be used: the text and the inline R4 color identify the view.
+    $response->assertServiceUnavailable()
+        ->assertSee('lang="es"', false)
+        ->assertSee('Servicio no disponible')
+        ->assertSee('Inténtelo de nuevo dentro de unos minutos.')
+        // An R4 color inline tells this view apart from the framework's errors::minimal.
+        ->assertSee('#0E0F12', false);
+});
+
 it('keeps the default Laravel error response in testing', function () {
     $response = $this->actingAs($this->owner)
         ->delete(route('transactions.destroy', [$this->team, (string) Str::uuid()]));
