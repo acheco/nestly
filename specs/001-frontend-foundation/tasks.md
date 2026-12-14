@@ -187,7 +187,7 @@ Rama: `feat/001-errors-a11y`.
        owner como actor (D-073). Después, `handleExceptionsUsing()` en `AppServiceProvider` y `pages/errors/Error.vue`
        con su layout mínimo. Mutation check: si el 404 de otro team recibe una prop distinta, el test falla.
 
-2a. [ ] **Respuesta 404 a no-miembros (D-105).** Tests (Pest feature): en cada ruta con `{current_team}` o `{team}`,
+2a. [x] **Respuesta 404 a no-miembros (D-105).** Tests (Pest feature): en cada ruta con `{current_team}` o `{team}`,
 con el owner de otro team como actor, el slug ajeno da 404; el 404 del team ajeno y el del slug inexistente son
 idénticos (componente, props y texto), al menos en `accounts.index` y `dashboard`; el test del 403 de la 7.2 lo
 provoca un miembro cuyo rol no permite la acción. Los tests que esperaban 403 por no ser miembro pasan a esperar 404.

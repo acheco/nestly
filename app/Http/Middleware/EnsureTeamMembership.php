@@ -20,7 +20,9 @@ class EnsureTeamMembership
     {
         [$user, $team] = [$request->user(), $this->team($request)];
 
-        abort_if(! $user || ! $team || ! $user->belongsToTeam($team), 403);
+        // D-105: a non-member gets the same 404 as a slug that does not exist, so the response
+        // does not confirm the team exists. 403 is left for a member whose role is not enough.
+        abort_if(! $user || ! $team || ! $user->belongsToTeam($team), 404);
 
         $this->ensureTeamMemberHasRequiredRole($user, $team, $minimumRole);
 

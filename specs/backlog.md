@@ -182,6 +182,12 @@ En `AppServiceProvider::configureErrorPages()`, una petición que pide JSON cons
 traiga `X-Inertia`. Ningún test llega a la comprobación de `X-Inertia` de esa condición: quitarla deja la suite en
 verde. Prioridad baja: no toca dinero, aislamiento ni privacidad.
 
+## Autorización en el controller de `dashboard` y `teams.edit` (spec 001, tarea 7.2a)
+
+`dashboard` y `teams.edit` solo dependen de `EnsureTeamMembership`. Con el mutation check 6b de la 7.2a (sin la
+comprobación de membresía) responden 200 a un no-miembro; las demás rutas de team caen en el 403 del Gate del
+controller. Evaluar en la 002 si deben autorizar también en el controller (defensa en profundidad).
+
 ## Inicio sin `<h1>` (spec 001, tarea 7.7)
 
 Inicio muestra el nombre del team con `Heading.vue`, que pinta un `<h2>`, así que la página no tiene `<h1>`. La regla

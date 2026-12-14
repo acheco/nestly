@@ -37,10 +37,10 @@ test('guests are redirected to the login page', function () {
         ->assertRedirect(route('login'));
 });
 
-test('a non member gets 403', function () {
+test('a non member gets 404 (D-105)', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('accounts.index', $this->team))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('the page lists only the current team accounts, active first and then by name', function () {

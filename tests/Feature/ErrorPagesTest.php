@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TeamRole;
+use App\Enums\TransactionType;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Account;
 use App\Models\Team;
@@ -54,25 +55,63 @@ function errorPage(TestResponse $response): array
     return json_decode((string) json_encode($response->viewData('page')), true);
 }
 
-it('renders the same 403 for a foreign team and for a team that does not exist', function () {
+// D-105: a team the actor does not belong to gets the same 404 as a slug that does not exist.
+// With the foreign slug, the three routes get their 404 from EnsureTeamMembership. With the
+// missing slug, accounts.index and teams.edit fail earlier, in the route binding, and dashboard
+// (which does not bind Team) gets its 404 from EnsureTeamMembership. errors/Error derives its
+// title and text from the status prop alone, so equal props mean equal text.
+it('renders the same 404 for a foreign team and for a team that does not exist', function (string $routeName, string $parameter) {
     useProductionErrorPages();
     $this->actingAs($this->owner);
 
-    $foreign = $this->get(route('dashboard', $this->foreignTeam));
-    $missing = $this->get(route('dashboard', ['current_team' => 'no-such-team-'.Str::random(8)]));
+    $foreign = $this->get(route($routeName, [$parameter => $this->foreignTeam->slug]));
+    $missing = $this->get(route($routeName, [$parameter => 'no-such-team-'.Str::random(8)]));
 
-    $foreign->assertForbidden();
-    $missing->assertForbidden();
+    $foreign->assertNotFound();
+    $missing->assertNotFound();
 
     $foreignPage = errorPage($foreign);
     $missingPage = errorPage($missing);
 
     expect($foreignPage['component'])->toBe('errors/Error')
-        ->and($foreignPage['props']['status'])->toBe(403)
-        // Positive control for the 500 test: 403 carries the shared data.
+        ->and($foreignPage['props']['status'])->toBe(404)
         ->and($foreignPage['props']['auth']['user']['id'])->toBe($this->owner->id)
         ->and($missingPage['component'])->toBe($foreignPage['component'])
         ->and($missingPage['props'])->toEqual($foreignPage['props']);
+})->with([
+    'dashboard' => ['dashboard', 'current_team'],
+    'accounts.index' => ['accounts.index', 'current_team'],
+    'teams.edit' => ['teams.edit', 'team'],
+]);
+
+// D-105: 403 is for a member whose role does not allow the action. A viewer cannot record
+// transactions (constitution, permission matrix).
+it('renders errors/Error with 403 for a member whose role does not allow the action', function () {
+    useProductionErrorPages();
+
+    $viewer = teamUser($this->team, TeamRole::Viewer);
+    $account = Account::factory()->create([
+        'team_id' => $this->team->id,
+        'initial_balance' => '1000.00',
+    ]);
+
+    $response = $this->actingAs($viewer)->post(route('transactions.store', $this->team), [
+        'account_id' => $account->id,
+        'type' => TransactionType::Expense->value,
+        'amount' => '50.00',
+        'date' => '2026-09-15',
+    ]);
+
+    $response->assertForbidden();
+
+    $page = errorPage($response);
+
+    expect($page['component'])->toBe('errors/Error')
+        ->and($page['props']['status'])->toBe(403)
+        // Positive control for the 500 test: 403 carries the shared data.
+        ->and($page['props']['auth']['user']['id'])->toBe($viewer->id)
+        ->and(Transaction::where('team_id', $this->team->id)->count())->toBe(0)
+        ->and($account->fresh()->current_balance)->toBe('1000.00');
 });
 
 it('renders errors/Error for a transaction that does not exist', function () {

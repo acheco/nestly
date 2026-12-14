@@ -35,8 +35,8 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Spec 001, R10: 403, 404 and 500 render the Inertia page errors/Error with their HTTP code.
      * The page gets only the status, so a resource from another team and one that does not exist
-     * get the same response (D-073). In local and testing Laravel's own response, with the trace,
-     * is kept.
+     * get the same response (D-073), and so do a team the user is not a member of and one that
+     * does not exist (D-105). In local and testing Laravel's own response, with the trace, is kept.
      */
     protected function configureErrorPages(): void
     {
