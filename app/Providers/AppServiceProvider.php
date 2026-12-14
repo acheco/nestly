@@ -11,6 +11,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -40,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureErrorPages(): void
     {
-        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ?ExceptionResponse {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ExceptionResponse|Response|null {
             if (app()->environment(['local', 'testing'])) {
                 return null;
             }
@@ -65,12 +67,22 @@ class AppServiceProvider extends ServiceProvider
      * The 500 page gets the status only, so it does not depend on share() or the database. Not
      * calling withSharedData() is not enough: when the exception is thrown inside a route,
      * HandleInertiaRequests has already shared its (lazy) props, so they are flushed first.
+     *
+     * The page is rendered here rather than by Inertia after the callback returns, so a failure
+     * while rendering it (a missing Vite manifest, a broken root view) can be caught. Spec 001,
+     * R10: it then falls back to a static view that needs no assets, shared data or database.
      */
-    protected function renderServerError(ExceptionResponse $response): ExceptionResponse
+    protected function renderServerError(ExceptionResponse $response): Response
     {
         Inertia::flushShared();
 
-        return $response->render('errors/Error', ['status' => 500]);
+        try {
+            return $response->render('errors/Error', ['status' => 500])->toResponse($response->request);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->view('errors.500-static', status: 500);
+        }
     }
 
     /**

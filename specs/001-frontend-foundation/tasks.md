@@ -194,7 +194,7 @@ provoca un miembro cuyo rol no permite la acción. Los tests que esperaban 403 p
 Después, `EnsureTeamMembership` responde 404 a un no-miembro. Mutation check: si `EnsureTeamMembership` devuelve 403,
 o deja de comprobar la membresía, los tests nuevos fallan.
 
-3. [ ] **Fallback del 500.** Test (Pest feature): si renderizar el 500 falla, la respuesta es
+3. [x] **Fallback del 500.** Test (Pest feature): si renderizar el 500 falla, la respuesta es
        `errors/500-static.blade.php` con código 500. Después, la vista estática con los colores de R4 en línea y el
        comentario que remite a la tabla.
 4. [ ] **503.** Test (Pest feature): con la app en mantenimiento, la respuesta es la vista estática en español con

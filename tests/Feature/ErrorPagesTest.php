@@ -8,6 +8,7 @@ use App\Models\Team;
 use App\Models\Transaction;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
@@ -214,6 +215,30 @@ it('renders the 500 page with the status only, without the shared data', functio
 
     expect($page['component'])->toBe('errors/Error')
         ->and($page['props'])->toBe(['status' => 500]);
+});
+
+it('falls back to the static 500 view when the Inertia page cannot be rendered', function () {
+    useProductionErrorPages();
+
+    Route::middleware('web')->get('/__error-pages-test/500', function () {
+        throw new RuntimeException('Simulated failure.');
+    });
+
+    // Breaks the Inertia root view, as a missing Vite manifest or a failing @fonts would.
+    View::composer('app', function (): void {
+        throw new RuntimeException('Root view failed.');
+    });
+
+    $response = $this->actingAs($this->owner)->get('/__error-pages-test/500');
+
+    $response->assertInternalServerError()
+        ->assertViewIs('errors.500-static')
+        ->assertSee('Algo salió mal')
+        ->assertSee('Inténtelo de nuevo dentro de unos minutos.')
+        ->assertSee('Ir a Inicio')
+        ->assertSee('href="/"', false);
+
+    expect(fn () => AssertableInertia::fromTestResponse($response))->toThrow(AssertionFailedError::class);
 });
 
 it('keeps the default Laravel error response in testing', function () {
