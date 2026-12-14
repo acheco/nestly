@@ -145,6 +145,42 @@ spec que muestre fechas de movimientos.
       mismo síntoma y código de salida 124. Entre medias, y después, el mismo comando pasó en unos 8 s en total
       (unos 7 s según Pest), tanto
       lanzado desde PowerShell como desde Bash, así que el shell que lanza el script no parece influir.
+    - 2026-12-14, en la tarea 7.6: `tests/Browser/AccessibilityTest.php` completo (9 tests, límite de 300 s). Sin
+      ninguna salida de Pest. Salida cruda de `run-tests.ps1`:
+
+        ```
+        run-tests: php artisan test tests/Browser/AccessibilityTest.php (limit 300 s)
+        run-tests: TIMEOUT after 301.6 s running "php artisan test tests/Browser/AccessibilityTest.php": killed 6 processes; none left
+        EXIT_CODE=124
+        ```
+
+        Los tres rojos anteriores del mismo archivo, ese mismo día, terminaron en unos 7 s cada uno.
+
+    - El límite de `run-tests.ps1` queda probado con un cuelgue real: el 2026-12-14 cortó el proceso con código 124,
+      mató 6 procesos y no quedó ninguno vivo.
+    - 2026-12-14, otra vez en la 7.6: `AccessibilityTest.php --filter="without animation"` (límite de 300 s). Sin
+      ninguna salida de Pest. Salida cruda de `run-tests.ps1`:
+
+        ```
+        run-tests: php artisan test tests/Browser/AccessibilityTest.php --filter="without animation" (limit 300 s)
+        run-tests: TIMEOUT after 301.5 s running "php artisan test tests/Browser/AccessibilityTest.php --filter="without animation"": killed 6 processes; none left
+        EXIT_CODE=124
+        ```
+
+        Justo antes, la parte `--filter="focus ring"` del mismo archivo terminó en 4.2 s.
+
+    - En el verde de la 7.6, el mismo día:
+        - `--filter="focus ring"` se colgó (301.6 s, código 124, 6 procesos matados) y al reintentarlo terminó en
+          4.3 s.
+        - `NavigationTest.php` se colgó (301.6 s, código 124, 6 procesos matados) y al reintentarlo pasó en 9.2 s.
+    - **Diagnóstico:**
+        - En los dos cuelgues del 2026-12-14, `playwright run-server` estaba vivo y no había ningún proceso de Chromium.
+          El cuelgue ocurre al lanzar el navegador, antes de cualquier test.
+        - Las opciones de `visit()` (`reducedMotion`) se aplican en `newContext()`, después de lanzar el navegador, así
+          que no pueden causarlo.
+        - Hipótesis: Smart App Control (D-097).
+        - Próximo paso: revisar el Visor de eventos (Registros de aplicaciones y servicios › Microsoft › Windows ›
+          CodeIntegrity › Operational) a la hora del cuelgue.
     - Entorno: Windows 11 con Smart App Control activado y Playwright 1.61.1 (D-097). En CI (Linux) no se ha visto.
     - Mientras tanto: lanzar la suite y `composer ci:check` con límite de tiempo, y matar el árbol de procesos si se
       cuelga.
@@ -187,6 +223,13 @@ verde. Prioridad baja: no toca dinero, aislamiento ni privacidad.
 `dashboard` y `teams.edit` solo dependen de `EnsureTeamMembership`. Con el mutation check 6b de la 7.2a (sin la
 comprobación de membresía) responden 200 a un no-miembro; las demás rutas de team caen en el 403 del Gate del
 controller. Evaluar en la 002 si deben autorizar también en el controller (defensa en profundidad).
+
+## `tabindex` positivos en el login (WCAG 2.4.3)
+
+`pages/auth/Login.vue`, que viene del starter kit, da `tabindex` positivos a sus campos y enlaces (el email lleva
+`:tabindex="1"` y los enlaces `tabindex="5"`). Eso los adelanta en el orden de tabulación al logo y al botón de llave
+de acceso, que van antes en la página, y rompe el orden natural del foco (WCAG 2.4.3, Orden del foco). Lo encontró el
+recorrido con Tab de la tarea 7.6. Evaluar en la 7.7 o en la revisión de alcance.
 
 ## Inicio sin `<h1>` (spec 001, tarea 7.7)
 

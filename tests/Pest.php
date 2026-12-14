@@ -229,3 +229,9 @@ function useProductionErrorPages(): void
 {
     app()->detectEnvironment(fn (): string => 'production');
 }
+
+/** Browser tests: a real page-level key press (keydown + keyup), so Tab moves the focus like a user would. */
+function pressKey(mixed $page, string $key): mixed
+{
+    return $page->withKeyDown($key, fn () => null);
+}

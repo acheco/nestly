@@ -203,9 +203,11 @@ o deja de comprobar la membresía, los tests nuevos fallan.
        una pantalla de la app redirige atrás con el flash del toast (D-104). Después, el caso en el callback. También
        decide cómo avisar en las pantallas de autenticación que no muestran `status` (Register, ResetPassword,
        ConfirmPassword, TwoFactorChallenge).
-6. [ ] **Foco visible y movimiento reducido.** Tests (navegador): con Tab, cada elemento enfocado muestra el anillo;
+6. [x] **Foco visible y movimiento reducido.** Tests (navegador): con Tab, cada elemento enfocado muestra el anillo;
        con `prefers-reduced-motion: reduce`, toasts, "Más" y diálogos sin animación. Después, `:focus-visible` en la
-       capa base de `app.css` y las variantes `motion-reduce:`.
+       capa base de `app.css` y las variantes `motion-reduce:`. _Implementado de otra forma, aprobada en el plan de la
+       tarea: un `:focus-visible` sin capa en `app.css` (gana a los `outline-none` de `components/ui` sin tocarlos) y
+       una regla global `@media (prefers-reduced-motion: reduce)` en lugar de variantes `motion-reduce:`._
 7. [ ] **Foco no tapado y tamaño de objetivos.** Tests (navegador): en ancho móvil, cada elemento enfocado queda por
        encima de la barra inferior (2.4.11); pestañas y botones táctiles de al menos 24×24 px (2.5.8);
        `assertNoAccessibilityIssues` en las páginas de la 001; el botón de cierre del `Sheet` de "Más" se anuncia en

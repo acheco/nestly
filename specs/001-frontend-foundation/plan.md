@@ -309,6 +309,10 @@ En `resources/css/app.css`, la tabla de R4 se define como variables propias (`--
 - `:focus-visible` con el anillo `primary` en la capa base de `app.css`, para todo elemento interactivo.
 - Con `prefers-reduced-motion: reduce`, los toasts, el panel "Más" y los diálogos se muestran sin animación
   (`motion-reduce:` en Tailwind y la opción de vue-sonner).
+- _Nota (tarea 7.6): se implementó de otra forma, aprobada en el plan de la tarea. El anillo es un `:focus-visible`
+  sin capa en `app.css`, que gana a los `outline-none` de `components/ui` sin tocarlos. El movimiento reducido es una
+  regla global `@media (prefers-reduced-motion: reduce)`, sin variantes `motion-reduce:` ni opción de vue-sonner, que
+  ya respeta la preferencia por su cuenta._
 - Tests (navegador):
     - recorrer una página con Tab y comprobar que cada elemento enfocado muestra el anillo;
     - emular `prefers-reduced-motion` y comprobar que no hay animación;
