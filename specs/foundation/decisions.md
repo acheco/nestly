@@ -512,6 +512,17 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - Un layout futuro que necesite toasts los añade con esta decisión a la vista.
     - Constitución: sin cambios.
 
+### D-105 · Un no-miembro recibe 404 en las rutas de team
+- **Fecha:** 2026-11-24
+- **Estado:** aprobada (2026-12-14).
+- **Contexto:** al planear la 7.2 se caracterizó la respuesta a un team ajeno y a uno inexistente, con owner como actor. En `accounts.index` (parámetro `Team $current_team`) un slug ajeno da 403 y uno inexistente 404, así que se puede saber qué slugs existen. Los slugs salen del nombre del team y se pueden adivinar. En `dashboard`, sin ese parámetro, los dos dan 403. D-073 pide que la existencia de un recurso de otro team no se pueda confirmar.
+- **Decisión:** en toda ruta con `{current_team}` o `{team}`, un usuario que no es miembro recibe la misma respuesta 404 que con un slug inexistente: mismo componente, mismas props y mismo texto. El 403 queda para un miembro cuyo rol no permite la acción.
+- **Consecuencias:**
+    - `EnsureTeamMembership` responde 404 a un no-miembro. Los tests que esperan 403 por no ser miembro pasan a esperar 404.
+    - La 7.2 cambia su test del 403: lo provoca un rol sin permiso, y el test de identidad compara el 404 del team ajeno con el del slug inexistente.
+    - Un miembro quitado de un team que abre un enlace viejo ve «Página no encontrada».
+    - Constitución: la matriz de permisos y la regla de aislamiento entre teams citan D-105.
+
 ---
 
 ## Pendientes

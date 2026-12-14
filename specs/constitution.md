@@ -42,6 +42,8 @@ Ninguna spec puede romper estas reglas sin una decisión nueva que las reemplace
 **Aislamiento entre teams**
 
 - Un recurso de otro team responde 404, nunca 403, sea cual sea el rol del actor (D-073).
+- En las rutas de team, un no-miembro recibe el mismo 404 que con un slug inexistente; el 403 queda para un miembro
+  cuyo rol no permite la acción (D-105).
 
 **Dinero**
 
@@ -74,7 +76,8 @@ Ninguna spec puede romper estas reglas sin una decisión nueva que las reemplace
 ## 4. Matriz de permisos por rol
 
 Resume las policies y las decisiones de roles (D-003, D-077). Donde una celda depende de una condición, la condición
-está en la columna de notas.
+está en la columna de notas. Un usuario que no es miembro del team recibe 404 en todas sus rutas; el 403 queda para un
+miembro cuyo rol no permite la acción (D-105).
 
 | Acción                                                                                    | Owner | Admin |  Member  | Viewer | Notas                                                            |
 | ----------------------------------------------------------------------------------------- | :---: | :---: | :------: | :----: | ---------------------------------------------------------------- |

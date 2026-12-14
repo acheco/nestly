@@ -176,6 +176,12 @@ el idioma de la página es español). Se dejan para después de v1.0. Lista de u
 - La guarda de traducciones (`tests/js/untranslatedText.test.ts`) solo revisa plantillas, así que se le escapan los
   strings visibles que están en `<script>` (breadcrumbs, títulos, toasts). Pendiente de decidir cómo cubrirlo.
 
+## Páginas de error sin test de `X-Inertia` (spec 001, tarea 7.2)
+
+En `AppServiceProvider::configureErrorPages()`, una petición que pide JSON conserva el error JSON de Laravel salvo que
+traiga `X-Inertia`. Ningún test llega a la comprobación de `X-Inertia` de esa condición: quitarla deja la suite en
+verde. Prioridad baja: no toca dinero, aislamiento ni privacidad.
+
 ## Inicio sin `<h1>` (spec 001, tarea 7.7)
 
 Inicio muestra el nombre del team con `Heading.vue`, que pinta un `<h2>`, así que la página no tiene `<h1>`. La regla
