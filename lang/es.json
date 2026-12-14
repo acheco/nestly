@@ -331,5 +331,6 @@
     "You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.": "Se le pedirá un código seguro y aleatorio al iniciar sesión, que puede obtener en la aplicación compatible con TOTP de su teléfono.",
     "You've been invited to join :teamName": "Ha sido invitado a unirse a :teamName",
     "Your email address is unverified.": "Su correo electrónico no está verificado.",
+    "Your session has expired. Please try again.": "Su sesión ha expirado. Inténtelo de nuevo.",
     "Your user and your access to all your teams will be deleted. Your personal team is not deleted: it is left without members and nobody will be able to access it. Shared teams keep their data. You cannot delete your account if you have private accounts, created recurring expenses, recorded transactions or are the only owner of a shared team. Enter your password to confirm.": "Se eliminarán su usuario y su acceso a todos sus equipos. Su equipo personal no se elimina: queda sin miembros y nadie podrá acceder a él. Los equipos compartidos conservan sus datos. No podrá eliminar su cuenta si tiene cuentas privadas, creó gastos recurrentes, registró transacciones o es el único propietario de un equipo compartido. Ingrese su contraseña para confirmar."
 }

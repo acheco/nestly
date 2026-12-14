@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import AuthStatus from '@/components/AuthStatus.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -16,24 +18,25 @@ defineOptions({
     },
 });
 
-defineProps<{
+const props = defineProps<{
     status?: string;
 }>();
+
+// Fortify sends a code for the resent link; any other status (the session-expired notice of
+// D-107) is already translated.
+const statusMessage = computed(() =>
+    props.status === 'verification-link-sent'
+        ? t(
+              'A new verification link has been sent to the email address you provided during registration.',
+          )
+        : props.status,
+);
 </script>
 
 <template>
     <Head :title="t('Email verification')" />
 
-    <div
-        v-if="status === 'verification-link-sent'"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-        {{
-            t(
-                'A new verification link has been sent to the email address you provided during registration.',
-            )
-        }}
-    </div>
+    <AuthStatus :message="statusMessage" />
 
     <Form
         v-bind="send.form()"

@@ -12,6 +12,11 @@ import {
     store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
+import AuthStatus from '@/components/AuthStatus.vue';
+
+defineProps<{
+    status?: string | null;
+}>();
 
 defineOptions({
     layout: {
@@ -25,6 +30,8 @@ defineOptions({
 
 <template>
     <Head :title="t('Confirm password')" />
+
+    <AuthStatus :message="status" />
 
     <PasskeyVerify
         :routes="{

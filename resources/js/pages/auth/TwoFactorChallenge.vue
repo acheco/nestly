@@ -12,6 +12,11 @@ import {
 import { t } from '@/lib/i18n';
 import { store } from '@/routes/two-factor/login';
 import type { TwoFactorConfigContent } from '@/types';
+import AuthStatus from '@/components/AuthStatus.vue';
+
+defineProps<{
+    status?: string | null;
+}>();
 
 const showRecoveryInput = ref<boolean>(false);
 const code = ref<string>('');
@@ -52,6 +57,8 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 
 <template>
     <Head :title="t('Two-factor authentication')" />
+
+    <AuthStatus :message="status" />
 
     <div class="space-y-6">
         <template v-if="!showRecoveryInput">

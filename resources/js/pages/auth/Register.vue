@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import AuthStatus from '@/components/AuthStatus.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TeamInvitationAlert from '@/components/TeamInvitationAlert.vue';
@@ -16,6 +17,7 @@ import type { TeamInvitationContext } from '@/types';
 defineProps<{
     passwordRules: string;
     teamInvitation?: TeamInvitationContext | null;
+    status?: string | null;
 }>();
 
 defineOptions({
@@ -28,6 +30,8 @@ defineOptions({
 
 <template>
     <Head :title="t('Register')" />
+
+    <AuthStatus :message="status" />
 
     <TeamInvitationAlert
         v-if="teamInvitation"

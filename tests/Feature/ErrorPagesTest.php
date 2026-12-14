@@ -40,11 +40,6 @@ beforeEach(function () {
     $this->foreignAccount = $foreignAccount;
 });
 
-function useProductionErrorPages(): void
-{
-    app()->detectEnvironment(fn (): string => 'production');
-}
-
 /**
  * @return array<string, mixed>
  */

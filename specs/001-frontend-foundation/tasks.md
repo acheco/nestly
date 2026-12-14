@@ -199,7 +199,7 @@ o deja de comprobar la membresía, los tests nuevos fallan.
        comentario que remite a la tabla.
 4. [x] **503.** Test (Pest feature): con la app en mantenimiento, la respuesta es la vista estática en español con
        código 503. Después, `resources/views/errors/503.blade.php`.
-5. [ ] **419.** Tests (Pest feature): un 419 desde el login redirige atrás con `status` de sesión expirada, y uno desde
+5. [x] **419.** Tests (Pest feature): un 419 desde el login redirige atrás con `status` de sesión expirada, y uno desde
        una pantalla de la app redirige atrás con el flash del toast (D-104). Después, el caso en el callback. También
        decide cómo avisar en las pantallas de autenticación que no muestran `status` (Register, ResetPassword,
        ConfirmPassword, TwoFactorChallenge).

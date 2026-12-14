@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import AuthStatus from '@/components/AuthStatus.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ const props = defineProps<{
     token: string;
     email: string;
     passwordRules: string;
+    status?: string | null;
 }>();
 
 const inputEmail = ref(props.email);
@@ -28,6 +30,8 @@ const inputEmail = ref(props.email);
 
 <template>
     <Head :title="t('Reset password')" />
+
+    <AuthStatus :message="status" />
 
     <Form
         v-bind="update.form()"

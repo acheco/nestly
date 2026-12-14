@@ -219,3 +219,13 @@ function countQueries(Closure $callback): int
 
     return count(DB::getQueryLog());
 }
+
+/**
+ * Forces the production environment. The error pages (spec 001, R10) are off in local and
+ * testing, and Laravel only skips the CSRF check while the environment is "testing", so this
+ * also turns the CSRF check back on.
+ */
+function useProductionErrorPages(): void
+{
+    app()->detectEnvironment(fn (): string => 'production');
+}
