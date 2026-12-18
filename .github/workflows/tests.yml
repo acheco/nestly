@@ -67,3 +67,7 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      # D-108: the Browser suite runs only here, once, against the build from ci:check.
+      - name: Run Browser Tests
+        run: composer test:browser
