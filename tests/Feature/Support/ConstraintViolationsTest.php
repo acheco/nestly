@@ -161,6 +161,7 @@ describe('over HTTP', function () {
                 'team_id' => $this->team->id,
                 'name' => 'Broken private account',
                 'type' => 'savings',
+                'currency' => 'DOP',
                 'initial_balance' => '0.00',
                 'current_balance' => '0.00',
                 'visibility' => 'private',

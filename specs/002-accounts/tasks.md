@@ -51,7 +51,7 @@ Rama: `feat/002-currencies`.
       `config('nestly.default_currency')`.
     - **Después:** `CreateTeam` fija `currency`, y `TeamFactory` usa el mismo valor.
     - **Mutation check:** MC 1.1.
-3. [ ] **Moneda de la cuenta (R3, esquema).**
+3. [x] **Moneda de la cuenta (R3, esquema).**
     - **Tests de esquema:**
         - `accounts_currency_format` rechaza `'usd'` y `'US'`;
         - el backfill, con el patrón de `DeleteOwnerInvitationsMigrationTest` (`down()`, crear filas, `up()`), rellena

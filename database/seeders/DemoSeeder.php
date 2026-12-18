@@ -46,6 +46,7 @@ class DemoSeeder extends Seeder
         $checking = Account::factory()->create([
             'team_id' => $team->id,
             'name' => 'BHD Nómina',
+            'currency' => 'DOP',
             'initial_balance' => '8000.00',
         ]);
 
@@ -118,6 +119,7 @@ class DemoSeeder extends Seeder
         $cuentaConjunta = Account::factory()->create([
             'team_id' => $team->id,
             'name' => 'Cuenta Conjunta',
+            'currency' => 'DOP',
             'initial_balance' => '15000.00',
         ]);
 
@@ -125,6 +127,7 @@ class DemoSeeder extends Seeder
             'team_id' => $team->id,
             'owner_id' => $luis->id,
             'name' => 'Ahorro Luis',
+            'currency' => 'DOP',
             'initial_balance' => '5000.00',
         ]);
 
