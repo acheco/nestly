@@ -71,6 +71,17 @@ Hoy no pasa porque nada escribe en esa columna.
 **Auditoría de cuentas** (spec 002): registrar en `audit_logs` crear, editar, archivar, desarchivar y eliminar cuentas,
 junto con el `TODO(audit)` de `RemoveTeamMemberAction`. La spec 002 no lo incluye.
 
+## Aviso de recurrentes pausados (D-052)
+
+D-052 pide pausar el recurrente cuando su cuenta se archiva y avisar a los owners y admins del team. La spec 002 solo
+implementa la pausa. El aviso va en la spec de recurrentes, que tiene que decidir el canal: hoy la única notificación es
+el correo de invitación, y no hay tabla `notifications`.
+
+## Moneda en el gasto de los budgets (D-040, D-084)
+
+`spent` todavía no existe. Cuando lo cree la spec de budgets, tiene que sumar solo las transacciones de cuentas en la
+moneda del budget (D-084). La spec 002 solo añade `budgets.currency` y la exclusión con `currency WITH =`.
+
 ## Zona horaria del usuario
 
 `users.timezone` existe (por defecto `UTC`) y `User::today()` la usa para D-020, pero nada la rellena: ni el registro

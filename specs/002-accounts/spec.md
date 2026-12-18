@@ -67,7 +67,8 @@ la tarea (D-108). Cada requisito declara su nivel de riesgo (D-106); el plan de 
   `default('USD')` de la migración. _(Pest feature)_
 - Owner y admin cambian la moneda del team desde `teams/Edit`, con los mismos permisos que para editar el team
   (`TeamPolicy::update`, D-113). Member y viewer no pueden. _(Pest feature, por rol)_
-- `SaveTeamRequest` y la action que guarda el team aceptan `currency`, validada contra la lista (R1). _(Pest feature)_
+- `SaveTeamRequest` y `TeamController::update` aceptan `currency`, validada contra la lista (R1), como el resto de campos
+  del team en el starter kit. _(Pest feature)_
 - Cambiarla no modifica ninguna cuenta. _(Pest feature: las cuentas conservan su moneda.)_
 
 ### R3 · Moneda de la cuenta
@@ -101,7 +102,8 @@ la tarea (D-108). Cada requisito declara su nivel de riesgo (D-106); el plan de 
 - El nombre es único en el team, sin distinguir mayúsculas y contando las archivadas (D-111). Si está repetido, la
   respuesta es 422 en el campo `name`, tanto si lo detecta el Form Request como si lo detecta el índice de PostgreSQL
   (`ConstraintViolations`). _(Pest feature, los dos caminos)_
-- El tipo se valida contra `AccountType`; la violación de `accounts_type_valid` ya se traduce a 422 (D-018).
+- El tipo se valida contra `AccountType`. La violación de `accounts_type_valid` se traduce a 422 (D-018) con una
+  entrada nueva en `ConstraintViolations::MAP`, que hoy no la tiene.
 - El flujo sigue el de `CLAUDE.md`: Form Request → `Gate::authorize` → DTO → action.
 
 ### R5 · Editar una cuenta
@@ -135,6 +137,7 @@ la tarea (D-108). Cada requisito declara su nivel de riesgo (D-106); el plan de 
   queda congelado. _(Manual)_
 - Archivar una cuenta con recurrentes los pausa (D-052). Si esa pausa todavía no está implementada, el plan lo dice y la
   tarea la incluye. Desarchivar no los reanuda solos. _(Pest feature)_
+- El aviso de D-052 a owners y admins queda fuera: va a la spec de recurrentes, que decide el canal (backlog).
 - El comentario de `RemoveTeamMemberAction` pasa a citar D-109.
 
 ### R7 · Eliminar una cuenta
@@ -174,7 +177,7 @@ la tarea (D-108). Cada requisito declara su nivel de riesgo (D-106); el plan de 
 - La pata de ingreso guarda `to_amount` y lo aplica al saldo de la cuenta destino. `DeleteTransferAction` ya revierte
   cada pata con su monto. _(Pest feature: saldos de las dos cuentas después de crear, editar y borrar.)_
 - No se guarda ni se consulta ninguna tasa (D-084).
-- Los helpers `transferData`, `recordTransfer` y `transferLegs` de `tests/Pest.php` aceptan `to_amount`.
+- Los helpers `transferData` y `recordTransfer` de `tests/Pest.php` aceptan `to_amount`.
 
 ### R10 · Reconciliación con varias monedas
 
@@ -192,7 +195,8 @@ la tarea (D-108). Cada requisito declara su nivel de riesgo (D-106); el plan de 
 - `budgets.currency char(3) NOT NULL`, rellenada con la moneda del team en las filas que existen.
 - La exclusión `budgets_no_overlap` añade `currency WITH =`: un budget por categoría, moneda y periodo (D-084). El plan
   revisa si su entrada en `ConstraintViolations::MAP` cambia. _(Pest feature de esquema)_
-- `spent` (D-040) suma solo las transacciones de cuentas en la moneda del budget. _(Pest feature)_
+- `spent` (D-040) todavía no existe. La regla de que sume solo las transacciones en la moneda del budget queda en el
+  backlog para la spec de budgets.
 
 ### R12 · Pantalla de cuentas
 
@@ -223,7 +227,8 @@ la tarea (D-108). Cada requisito declara su nivel de riesgo (D-106); el plan de 
   (D-014).
 - Al editar, los campos que no se pueden cambiar (visibilidad siempre; moneda y saldo inicial con movimientos) se
   muestran como de solo lectura y explican por qué. El servidor envía un flag por cuenta para saber si tiene
-  movimientos.
+  movimientos. El flag solo lo recibe quien puede editar la cuenta (`can.update`); para el resto es `null` (D-080,
+  D-112).
 - Archivar, desarchivar y eliminar piden confirmación. La de archivar muestra el saldo, si el usuario lo ve, y avisa
   de que queda congelado. La de eliminar avisa de que no se puede deshacer.
 - Después de cada acción, toast de éxito (D-104).
@@ -289,6 +294,8 @@ Ninguna. Si aparece alguna al planificar, se marcará como [NEEDS CLARIFICATION]
 - **Color e icono de cuenta:** a evaluar para v1.1.
 - **Auditoría de cuentas:** registrar en `audit_logs` crear, editar, archivar, desarchivar y eliminar, junto con el
   `TODO(audit)` de `RemoveTeamMemberAction`.
+- **Aviso de recurrentes pausados (D-052):** en la spec de recurrentes, que decide el canal.
+- **Moneda en el gasto de los budgets (D-040, D-084):** en la spec de budgets.
 
 ### Lo que se cierra en `specs/backlog.md`
 

@@ -193,6 +193,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
 - **Decisión:** la editan los mismos roles que editan el team (owner y admin, según `TeamPolicy::update`), desde la pantalla de ajustes del team. La validación usa la lista de D-084.
 - **Consecuencias:**
     - `SaveTeamRequest` y la action que guarda el team aceptan `currency`. `teams/Edit` añade el campo.
+    - Nota (2026-12-18): el starter kit guarda el team en `TeamController::update`, sin action propia; la moneda se guarda ahí (spec 002, R2).
     - Cambiarla no toca ninguna cuenta (D-084).
     - Constitución: si la matriz tiene la fila «Editar el team», la nota remite a D-113.
 
@@ -272,6 +273,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
 
 ### D-052 · Recurrente con cuenta archivada
 - **Fecha:** 2026-11-02
+- **Estado:** parcial. La pausa se implementa en la spec 002-accounts; el aviso a owners y admins, en la spec de recurrentes, que decide el canal.
 - **Decisión:** si la cuenta del recurrente se archiva, el recurrente se **pausa** automáticamente y se notifica a los owners y admins del team.
 
 ### D-053 · Días de aviso de recurrentes
