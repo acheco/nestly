@@ -538,7 +538,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - Nivel 2, estándar: reglas de negocio no críticas, validación, respuestas HTTP, guardas de CI y accesibilidad.
         - Tests primero, con el rojo guardado.
         - Mutation check solo si un test nuevo pasa en verde desde el principio, porque ese test nunca ha demostrado que pueda fallar.
-        - Tests de navegador solo para lo que necesita layout o JavaScript (D-094).
+        - Tests de navegador solo para lo que necesita layout o JavaScript (D-094). _Nota (2026-12-18): desde D-108 las tareas no añaden tests de navegador; esos criterios van al checklist manual._
     - Nivel 3, bajo: textos, estilos, maquetación, la página de muestra y tareas de documentación o mantenimiento.
         - Sin tests nuevos.
         - Verificación manual descrita en el resumen.

@@ -13,7 +13,8 @@ php artisan db:seed            # local only: demo family team, seeded through th
                                # (ana|luis|mariana@nestly.test / password)
 
 composer test                  # Pint check + PHPStan + Pest
-composer ci:check              # everything CI runs: frontend checks + build + composer test
+composer ci:check              # what CI runs except the Browser suite: frontend checks + build + composer test
+composer test:browser          # the Browser suite alone; CI runs it after ci:check (D-108)
 composer lint                  # format PHP with Pint
 composer types:check           # PHPStan (level 7)
 npm run check                  # frontend lint + format check (vite-plus); check:fix to apply
