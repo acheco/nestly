@@ -389,6 +389,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - Dos dependencias de desarrollo nuevas: `pestphp/pest-plugin-browser` y `playwright`.
     - El CI tarda unos 30 s más por run (PR #17, una medición). Medido de nuevo en el PR #24 (3 runs contra la mediana de 5 de main): unos 16 s atribuibles al paso de Chromium; el resto queda dentro del ruido.
     - La constitución resume esta decisión en §5 "Frontend y E2E", que deja de remitir a la spec 001, y el punto se quita de su sección "Pendiente".
+- **Nota (2026-12-18):** desde D-108 la suite de navegador solo corre en CI, y las tareas nuevas verifican el nivel «layout o JavaScript» con el checklist manual.
 
 ### D-095 · Accesibilidad WCAG 2.2 AA
 - **Fecha:** 2026-11-10
@@ -398,6 +399,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
 - **Consecuencias:**
     - Cada token de color nuevo trae su contraste calculado.
     - La constitución la añade a §5 como criterio de calidad.
+- **Nota (2026-12-18):** desde D-108, en las tareas nuevas foco visible, movimiento reducido, 2.4.11 y 2.5.8 se verifican con el checklist manual, no con tests de navegador. axe sigue siendo un complemento.
 
 ### D-096 · Entradas de navegación
 - **Fecha:** 2026-11-10
@@ -564,6 +566,29 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - Todos los mensajes de `status` usan `text-muted`, incluidos los de éxito que hoy son verdes (por ejemplo, el enlace de restablecimiento enviado).
     - Tests feature del prop `status` en las cuatro pantallas nuevas.
     - Constitución: sin cambios.
+
+### D-108 · Los tests de navegador no se ejecutan en local ni se exigen en las tareas
+- **Fecha:** 2026-12-18
+- **Estado:** aprobada (2026-12-18).
+- **Contexto:** La suite de navegador (Pest + Playwright 1.61.1, D-094 y D-097) se cuelga en la PC de desarrollo al arrancar Playwright, antes de abrir Chromium (`specs/backlog.md`, «Tests de navegador en Windows»: cuelgues el 2026-11-23 y el 2026-12-14). El hook pre-push corre `composer ci:check`, así que el cuelgue bloquea los push. Smart App Control no se puede desactivar sin reinstalar Windows (D-097). En CI (Linux) nunca se ha visto. Quitar las dependencias obligaría a reinstalar y reconfigurar todo para volver a usarlas, por ejemplo desde una máquina Linux. Si los tests se conservaran sin ejecutarse en ningún sitio, se romperían sin que nadie lo notara.
+- **Decisión:** se conservan `pestphp/pest-plugin-browser`, `playwright`, la suite `Browser` y `tests/Browser/`. La suite `Browser` solo se ejecuta en CI, en un paso propio. `composer ci:check` y el hook pre-push dejan de ejecutarla en local. Las tareas no añaden tests de navegador: lo que necesita layout o JavaScript (teclado, foco, movimiento reducido, tamaño de objetivos) se verifica con el checklist manual del resumen de la tarea, y en accesibilidad eso incluye recorrer la pantalla con teclado y pasar axe DevTools en los dos temas y en ancho móvil. Lo que se puede proteger sin navegador (Pest feature, Vitest) se protege así, según el nivel de la tarea (D-106). Si un test de navegador existente falla en CI, se arregla o se marca con `->skip('motivo')`, y el CI nunca se queda en rojo.
+- **Consecuencias:**
+    - D-094: el nivel «layout o JavaScript» se verifica a mano en las tareas nuevas. La herramienta se conserva y su suite corre en CI.
+    - D-095: WCAG 2.2 AA se mantiene. Foco visible, movimiento reducido, 2.4.11 y 2.5.8 se verifican con checklist manual en las tareas nuevas. axe sigue siendo un complemento y no sustituye al recorrido con teclado.
+    - D-097 sigue vigente.
+    - `composer.json`: el script de tests excluye la suite `Browser`, y un script nuevo, `test:browser`, la ejecuta sola. El CI ejecuta `composer ci:check` y después `composer test:browser`.
+    - Los tests de navegador que ya existen, incluido `tests/Browser/AccessibilityTest.php` de la 7.6, se conservan y corren en CI.
+    - Para correr la suite en local de forma explícita (por ejemplo en Linux): `composer test:browser`.
+    - Spec 001: R12 y R13 reciben una nota que remite a D-108 (D-071). Los criterios _(Navegador)_ que no tienen test todavía se verifican a mano.
+    - Tareas 001: la 7.7 se replantea sin tests de navegador nuevos.
+    - Backlog: la sección «Tests de navegador en Windows» deja de bloquear y remite a D-108. «Subir Playwright» sigue abierto.
+    - Se revisa si cambia la máquina de desarrollo o si se resuelven los cuelgues en Windows.
+    - Constitución §5:
+        - «Frontend y E2E» cita D-108: los tests de navegador corren solo en CI y las tareas nuevas verifican layout y JavaScript con checklist.
+        - «Accesibilidad» cita D-108: en las tareas nuevas, la verificación con teclado es manual.
+    - CLAUDE.md:
+        - El párrafo «Frontend tests» explica que la suite `Browser` solo corre en CI y con `composer test:browser`.
+        - En la línea del checklist, «browser tests stay for what D-094 and D-095 require» pasa a «tasks add no browser tests (D-108); keyboard and accessibility checks go in the checklist».
 
 
 

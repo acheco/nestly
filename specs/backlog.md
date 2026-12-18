@@ -120,6 +120,9 @@ spec que muestre fechas de movimientos.
 
 ## Tests de navegador en Windows
 
+Desde D-108 esta sección no bloquea: la suite `Browser` solo corre en CI y las tareas no añaden tests de navegador.
+Se revisa si cambia la máquina de desarrollo o si se resuelven los cuelgues. «Subir Playwright» sigue abierto.
+
 - **Subir Playwright:** antes de subir, comprobar que el Chromium de la nueva versión arranca con Smart App Control
   activado (D-097).
 - ~~**`public/hot` huérfano:**~~ resuelto el 2026-11-14: la suite `Browser` apunta Vite a un hot file que no existe

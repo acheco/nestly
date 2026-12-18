@@ -106,8 +106,10 @@ miembro cuyo rol no permite la acción (D-105).
 - **Tests primero,** según el nivel de la tarea (D-106).
 - **Tests de feature con Pest** sobre PostgreSQL real, nunca SQLite.
 - **Frontend y E2E:** cada criterio se prueba en el nivel más barato: Vitest para funciones puras, Pest feature para
-  HTTP y tests de navegador solo para lo que necesita layout o JavaScript (D-094).
-- **Accesibilidad:** toda la UI cumple WCAG 2.2 AA, y se verifica con tests, no solo con axe (D-095).
+  HTTP y tests de navegador solo para lo que necesita layout o JavaScript (D-094). Los tests de navegador corren solo
+  en CI, y las tareas nuevas verifican layout y JavaScript con el checklist manual (D-108).
+- **Accesibilidad:** toda la UI cumple WCAG 2.2 AA, y se verifica con tests, no solo con axe (D-095). En las tareas
+  nuevas, la verificación con teclado es manual (D-108).
 - **Rutas de error:** cada test de error comprueba que saldos y filas quedaron intactos.
 - **Mutation checks:** los tests que protegen seguridad o dinero se validan rompiendo a propósito el código que
   protegen, confirmando que fallan y revirtiendo (D-106).
