@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import AuthStatus from '@/components/AuthStatus.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
@@ -33,12 +34,7 @@ defineProps<{
 <template>
     <Head :title="t('Log in')" />
 
-    <div
-        v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-        {{ status }}
-    </div>
+    <AuthStatus :message="status" />
 
     <TeamInvitationAlert
         v-if="teamInvitation"
@@ -63,7 +59,6 @@ defineProps<{
                     name="email"
                     required
                     autofocus
-                    :tabindex="1"
                     autocomplete="email"
                     :placeholder="t('email@example.com')"
                 />
@@ -77,7 +72,6 @@ defineProps<{
                         v-if="canResetPassword"
                         :href="request()"
                         class="text-sm"
-                        :tabindex="5"
                     >
                         {{ t('Forgot password?') }}
                     </TextLink>
@@ -86,7 +80,6 @@ defineProps<{
                     id="password"
                     name="password"
                     required
-                    :tabindex="2"
                     autocomplete="current-password"
                     :placeholder="t('Password')"
                 />
@@ -95,7 +88,7 @@ defineProps<{
 
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
+                    <Checkbox id="remember" name="remember" />
                     <span>{{ t('Remember me') }}</span>
                 </Label>
             </div>
@@ -103,7 +96,6 @@ defineProps<{
             <Button
                 type="submit"
                 class="mt-4 w-full"
-                :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >
@@ -122,7 +114,6 @@ defineProps<{
                         },
                     })
                 "
-                :tabindex="5"
                 data-test="register-link"
             >
                 {{ t('Sign up') }}

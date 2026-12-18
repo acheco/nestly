@@ -12,12 +12,6 @@ use App\Models\User;
 const MOBILE_WIDTH = 767;
 const DESKTOP_WIDTH = 768;
 
-/** A real page-level key press (keydown + keyup), so Tab moves the focus like a user would. */
-function pressKey(mixed $page, string $key): mixed
-{
-    return $page->withKeyDown($key, fn () => null);
-}
-
 /** Presses Tab until the element matching the selector has the focus, or fails. */
 function tabUntilFocused(mixed $page, string $selector, int $limit = 40): mixed
 {

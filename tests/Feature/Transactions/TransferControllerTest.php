@@ -99,12 +99,12 @@ test('amount can be sent as a number', function () {
         ->and($this->toAccount->fresh()->current_balance)->toBe('1100.00');
 });
 
-test('a user who is not a team member gets a 403', function () {
+test('a user who is not a team member gets a 404 (D-105)', function () {
     $outsider = User::factory()->create();
 
     $this->actingAs($outsider)
         ->post(route('transfers.store', $this->team), ($this->payload)())
-        ->assertForbidden();
+        ->assertNotFound();
 
     $this->assertDatabaseCount('transactions', 0);
 });

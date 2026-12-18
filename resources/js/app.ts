@@ -12,6 +12,9 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name.startsWith('auth/'):
+            // Spec 001, R10: the error pages use the minimal auth layout, with no sidebar, so they
+            // work with and without a session.
+            case name.startsWith('errors/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
             case name.startsWith('teams/'):

@@ -13,7 +13,8 @@ php artisan db:seed            # local only: demo family team, seeded through th
                                # (ana|luis|mariana@nestly.test / password)
 
 composer test                  # Pint check + PHPStan + Pest
-composer ci:check              # everything CI runs: frontend checks + build + composer test
+composer ci:check              # what CI runs except the Browser suite: frontend checks + build + composer test
+composer test:browser          # the Browser suite alone; CI runs it after ci:check (D-108)
 composer lint                  # format PHP with Pint
 composer types:check           # PHPStan (level 7)
 npm run check                  # frontend lint + format check (vite-plus); check:fix to apply
@@ -31,7 +32,7 @@ php artisan nestly:reconcile [--fix] [--team=<slug>]   # report balance drift; -
 
 Tests need a real PostgreSQL database named `nestly_testing` (see `phpunit.xml`). SQLite does not work: the schema uses exclusion constraints (`btree_gist`), `BOOL_AND` and generated range columns.
 
-Frontend tests: Vitest (`tests/js`, `npm run test`) covers pure functions and the translation guards; Pest browser tests (`tests/Browser`, Playwright pinned by D-097) render pages in Chromium (D-094). Browser tests always run against `public/build`, never the Vite dev server: run `npm run build` first when running them outside `composer ci:check`.
+Frontend tests: Vitest (`tests/js`, `npm run test`) covers pure functions and the translation guards; Pest browser tests (`tests/Browser`, Playwright pinned by D-097) render pages in Chromium (D-094). The `Browser` suite only runs in CI, in its own step after `composer ci:check`: `composer test` (and so `ci:check` and the pre-push hook) excludes it, and `composer test:browser` runs it alone (D-108). Browser tests always run against `public/build`, never the Vite dev server: run `npm run build` first.
 
 ## Sources of truth
 
@@ -51,9 +52,10 @@ Some decisions describe the target and are not implemented yet (for example D-01
 - **Small fixes:** go direct, no spec.
 - If docs and code disagree and `decisions.md` doesn't resolve it, **stop and ask me**. Don't pick a side.
 - Don't implement a business rule that isn't in `decisions.md` or an approved spec. Never edit `decisions.md` on your own: propose new decisions in its format (ID, context, decision, consequences), say which constitution changes each one implies, and wait for approval.
-- Tests first, closed by the subagents (D-100, D-101): run the new tests through the `test-runner` subagent and keep its red output; implement; run the affected tests and related guards through `test-runner` again until green; then give the `reviewer` subagent the task, the approved plan, the commit range, your draft summary and both test-runner outputs. Fix every 🔴 before showing me anything; show the 🟡 with the diff. A task that adds no tests (docs, chores) has no red run, and the reviewer marks check (c) as N/A. Outside this flow, use the subagents only when I ask, and don't add subagents with development roles (implement, plan, design): that, or changing a subagent's tools or model, needs a new decision (D-101).
+- Tests first, at the rigor of the task's risk level (D-106): the plan declares the level with a one-line justification. Closed by the subagents (D-100, D-101): run the new tests through the `test-runner` subagent and keep its red output; implement; run the affected tests and related guards through `test-runner` again until green; then give the `reviewer` subagent the task, the approved plan, the commit range, your draft summary and both test-runner outputs. Fix every 🔴 before showing me anything; show the 🟡 with the diff. A task that adds no tests (docs, chores) has no red run, and the reviewer marks check (c) as N/A. Outside this flow, use the subagents only when I ask, and don't add subagents with development roles (implement, plan, design): that, or changing a subagent's tools or model, needs a new decision (D-101).
 - `composer ci:check` runs in the versioned `pre-push` hook (`.githooks/pre-push`, through `scripts/run-tests.ps1` on Windows, directly elsewhere), not on each commit. Never bypass it with `--no-verify`. Run `npm run check:fix` before committing Markdown, which it formats.
 - One commit per task, referencing the spec or decision: `feat(002): ...`, `fix(D-014): ...`. Tick the task's checkbox in `tasks.md` in that same commit. Then stop: summarize what changed and why, with the test-runner and reviewer results, and show me the diff. Corrections to the task amend its commit (`git commit --amend`) instead of adding a new one, as long as the branch is not pushed.
+- If the task changes anything visible (pages, components, colors, text, error pages), the summary ends with a manual test checklist in Spanish for me: how to reach each state (including how to force it, e.g. which cookie to delete), what to check, and both light and dark appearance. I do visual checks myself; tasks add no browser tests (D-108); keyboard and accessibility checks go in the checklist.
 - Never push or open a PR (draft included) unless I ask.
 - Project rules live in this file or in `decisions.md`, not in the agent's memory. Memory holds only state: branch, tasks done, next task, open risks.
 - Work not ready yet is marked with `->todo()` or `->skip('reason')` in Pest. Never leave CI red.
@@ -111,7 +113,7 @@ Form Requests validate input, and PostgreSQL enforces invariants with `CHECK` an
 - Create movements through the real actions (`recordExpense`, `recordTransfer`) so balances stay coherent. Use `driftBalance` only to corrupt a balance on purpose.
 - Error paths must assert that balances and rows were left untouched.
 - Team-role lookups are memoized. Load `teamMemberships` before authorization in endpoints that check roles repeatedly, as `AccountController::index` does; `TeamRoleMemoizationTest` covers the memoization.
-- Invariant and drift tests need a mutation check: tests whose purpose is to catch a broken guarantee rather than describe a feature (cross-team isolation, balances, locks, translation parity, CI guards such as missing-key detection). Temporarily break the guarded code, confirm the test fails, revert, and show an empty diff. The task's plan includes it; it is never optional.
+- Mutation checks follow the task's level (D-106). Level 1 (money and balances, cross-team isolation, privacy, role authorization): always required. Level 2: only for a new test that passes from the start, since it has never shown it can fail. Level 3: none. A mutation check means: temporarily break the guarded code, confirm the test fails, revert, and show an empty diff. When required, the task's plan includes it.
 - Cross-team access tests must use the most privileged role (owner or admin) as the actor, so a role check can't hide a missing team filter.
 
 ## Conventions

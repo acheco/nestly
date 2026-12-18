@@ -41,7 +41,11 @@ const currentTeam = computed(() => page.props.currentTeam);
 
     <!-- R11: the empty home shows the team and links to its management; it announces no future features. -->
     <div v-if="currentTeam" class="flex flex-1 flex-col p-4">
-        <Heading data-test="home-team-name" :title="currentTeam.name" />
+        <Heading
+            data-test="home-team-name"
+            level="h1"
+            :title="currentTeam.name"
+        />
         <div>
             <TextLink
                 data-test="home-team-settings"

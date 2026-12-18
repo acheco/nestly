@@ -182,26 +182,39 @@ Rama: `feat/001-navigation`.
 Rama: `feat/001-errors-a11y`.
 
 1. [—] ~~Toaster único.~~ Eliminada por D-104: el `<Toaster>` se queda en `AppSidebarLayout`.
-2. [ ] **Páginas de error.** Tests (Pest feature): 403, 404 y 500 conservan su código y renderizan `errors/Error`; el
+2. [x] **Páginas de error.** Tests (Pest feature): 403, 404 y 500 conservan su código y renderizan `errors/Error`; el
        404 de un recurso inexistente y el de un recurso de otro team son idénticos (componente, props y texto), con
        owner como actor (D-073). Después, `handleExceptionsUsing()` en `AppServiceProvider` y `pages/errors/Error.vue`
        con su layout mínimo. Mutation check: si el 404 de otro team recibe una prop distinta, el test falla.
-3. [ ] **Fallback del 500.** Test (Pest feature): si renderizar el 500 falla, la respuesta es
+
+2a. [x] **Respuesta 404 a no-miembros (D-105).** Tests (Pest feature): en cada ruta con `{current_team}` o `{team}`,
+con el owner de otro team como actor, el slug ajeno da 404; el 404 del team ajeno y el del slug inexistente son
+idénticos (componente, props y texto), al menos en `accounts.index` y `dashboard`; el test del 403 de la 7.2 lo
+provoca un miembro cuyo rol no permite la acción. Los tests que esperaban 403 por no ser miembro pasan a esperar 404.
+Después, `EnsureTeamMembership` responde 404 a un no-miembro. Mutation check: si `EnsureTeamMembership` devuelve 403,
+o deja de comprobar la membresía, los tests nuevos fallan.
+
+3. [x] **Fallback del 500.** Test (Pest feature): si renderizar el 500 falla, la respuesta es
        `errors/500-static.blade.php` con código 500. Después, la vista estática con los colores de R4 en línea y el
        comentario que remite a la tabla.
-4. [ ] **503.** Test (Pest feature): con la app en mantenimiento, la respuesta es la vista estática en español con
+4. [x] **503.** Test (Pest feature): con la app en mantenimiento, la respuesta es la vista estática en español con
        código 503. Después, `resources/views/errors/503.blade.php`.
-5. [ ] **419.** Tests (Pest feature): un 419 desde el login redirige atrás con `status` de sesión expirada, y uno desde
+5. [x] **419.** Tests (Pest feature): un 419 desde el login redirige atrás con `status` de sesión expirada, y uno desde
        una pantalla de la app redirige atrás con el flash del toast (D-104). Después, el caso en el callback. También
        decide cómo avisar en las pantallas de autenticación que no muestran `status` (Register, ResetPassword,
        ConfirmPassword, TwoFactorChallenge).
-6. [ ] **Foco visible y movimiento reducido.** Tests (navegador): con Tab, cada elemento enfocado muestra el anillo;
+6. [x] **Foco visible y movimiento reducido.** Tests (navegador): con Tab, cada elemento enfocado muestra el anillo;
        con `prefers-reduced-motion: reduce`, toasts, "Más" y diálogos sin animación. Después, `:focus-visible` en la
-       capa base de `app.css` y las variantes `motion-reduce:`.
-7. [ ] **Foco no tapado y tamaño de objetivos.** Tests (navegador): en ancho móvil, cada elemento enfocado queda por
-       encima de la barra inferior (2.4.11); pestañas y botones táctiles de al menos 24×24 px (2.5.8);
-       `assertNoAccessibilityIssues` en las páginas de la 001; el botón de cierre del `Sheet` de "Más" se anuncia en
-       español (WCAG 3.1.2). Después, los ajustes que hagan falta.
+       capa base de `app.css` y las variantes `motion-reduce:`. _Implementado de otra forma, aprobada en el plan de la
+       tarea: un `:focus-visible` sin capa en `app.css` (gana a los `outline-none` de `components/ui` sin tocarlos) y
+       una regla global `@media (prefers-reduced-motion: reduce)` en lugar de variantes `motion-reduce:`._
+7. [x] **Foco no tapado, tamaño de objetivos y textos accesibles (D-108).** Sin tests de navegador nuevos. Tests
+       (Vitest): la guarda de textos sin `t()` escanea `components/ui/sheet/SheetContent.vue`, y su cierre se anuncia
+       «Cerrar» (WCAG 3.1.2); una guarda nueva rechaza `tabindex` positivos en las plantillas (2.4.3). Después: el
+       cierre del Sheet traducido y de 24×24 px, `Heading` con nivel configurable y `<h1>` en Inicio, sin `tabindex`
+       positivos en Login y Register, y `scroll-padding-bottom` bajo `md` para que la barra no tape el foco (2.4.11).
+       Verificación manual (checklist): recorrido con Tab a 375 px, objetivos de 24×24 px (2.5.8) y axe DevTools en
+       los dos temas, en móvil y en escritorio. Replanteada por D-108; el texto anterior pedía tests de navegador.
 
 **PR:**
 

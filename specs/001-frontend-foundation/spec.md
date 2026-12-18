@@ -287,6 +287,10 @@ El token `text` no sirve sobre `primary`: da 3.99 en oscuro y 4.14 en claro. Por
 
 Todo lo que construye o toca la 001 cumple WCAG 2.2 AA. Además del contraste (R5):
 
+> **Nota (2026-12-18, D-108):** los tests de navegador corren solo en CI. En las tareas nuevas, los criterios
+> _(Navegador)_ que todavía no tienen test, y `assertNoAccessibilityIssues`, se verifican a mano con el checklist de la
+> tarea: recorrido con teclado y axe DevTools en los dos temas y en ancho móvil.
+
 - Todo elemento interactivo muestra el anillo de foco (`primary`) cuando recibe el foco con teclado, mediante
   `:focus-visible`. _(Navegador: se recorre una página con Tab y cada elemento enfocado muestra el anillo.)_
 - Con `prefers-reduced-motion: reduce` activo, los toasts y los paneles (por ejemplo, "Más" y los diálogos) aparecen
@@ -300,6 +304,10 @@ Todo lo que construye o toca la 001 cumple WCAG 2.2 AA. Además del contraste (R
 ### R13 · Estrategia de tests de frontend y E2E
 
 Cada criterio se prueba en el nivel más barato posible:
+
+> **Nota (2026-12-18, D-108):** la suite `Browser` solo corre en CI, en un paso propio (`composer test:browser`). Las
+> tareas nuevas no añaden tests de navegador: lo del nivel «Layout o JavaScript» que todavía no tiene test se verifica a
+> mano.
 
 | Nivel               | Herramienta                | Qué cubre en la 001                                                                                                                                                                |
 | ------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

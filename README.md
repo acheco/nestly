@@ -118,8 +118,9 @@ composer dev
 
 | Command                                      | What it does                                                                  |
 | -------------------------------------------- | ----------------------------------------------------------------------------- |
-| `composer test`                              | Pint check, PHPStan and the Pest suite                                        |
-| `composer ci:check`                          | Everything CI runs, frontend checks included                                  |
+| `composer test`                              | Pint check, PHPStan and the Pest suite, without the Browser suite (D-108)     |
+| `composer ci:check`                          | Everything CI runs except the Browser suite, frontend checks included         |
+| `composer test:browser`                      | The Browser suite alone; CI runs it after `ci:check` (D-108)                  |
 | `composer lint`                              | Format PHP with Pint                                                          |
 | `php artisan nestly:reconcile`               | Report balance drifts and broken transfers; exits with 1 if anything is wrong |
 | `php artisan nestly:reconcile --fix`         | Rewrite drifted balances from the ledger (broken transfers are only reported) |

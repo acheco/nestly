@@ -198,3 +198,46 @@
         @apply bg-background text-foreground;
     }
 }
+
+/*
+ * Spec 001, R12 (D-095): one focus ring for every interactive element, solid primary, the colour
+ * whose contrast R5 measured. Unlayered on purpose: unlayered CSS wins over the outline-none and
+ * outline-hidden utilities of components/ui, so the shadcn code stays untouched.
+ */
+:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/*
+ * Spec 001, R9 and R12 (WCAG 2.4.11): the mobile bottom bar's height, defined only here. The
+ * document is the scroll container (no layout element sets overflow or a fixed height), so below
+ * md its scroll padding keeps a focused element above the fixed bar when Tab scrolls it into view.
+ */
+:root {
+    --bottom-nav-height: 4rem;
+}
+
+@media (width < 48rem) {
+    html {
+        scroll-padding-bottom: calc(
+            var(--bottom-nav-height) + env(safe-area-inset-bottom)
+        );
+    }
+}
+
+/*
+ * Spec 001, R12: with reduced motion, toasts and panels (Más, dialogs) open and close without
+ * animation. 0.01ms instead of none keeps animationend firing, which reka-ui waits for before it
+ * unmounts a closed panel. The spinner keeps turning: it reports a load in progress.
+ */
+@media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -126,12 +126,12 @@ test('amount can be sent as a number', function () {
     expect($this->account->fresh()->current_balance)->toBe('900.00');
 });
 
-test('a user who is not a team member gets a 403', function () {
+test('a user who is not a team member gets a 404 (D-105)', function () {
     $outsider = User::factory()->create();
 
     $this->actingAs($outsider)
         ->post(route('transactions.store', $this->team), ($this->payload)())
-        ->assertForbidden();
+        ->assertNotFound();
 
     $this->assertDatabaseCount('transactions', 0);
 });
@@ -564,13 +564,13 @@ test('a viewer cannot delete a transaction', function () {
     expect($this->account->fresh()->current_balance)->toBe('900.00');
 });
 
-test('a user who is not a team member gets a 403 on delete', function () {
+test('a user who is not a team member gets a 404 on delete (D-105)', function () {
     $outsider = User::factory()->create();
     $transaction = recordExpense($this->team, $this->account, $this->user, $this->category);
 
     $this->actingAs($outsider)
         ->delete(route('transactions.destroy', [$this->team, $transaction]))
-        ->assertForbidden();
+        ->assertNotFound();
 
     $this->assertModelExists($transaction);
     expect($this->account->fresh()->current_balance)->toBe('900.00');

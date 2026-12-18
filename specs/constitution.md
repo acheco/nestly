@@ -42,6 +42,8 @@ Ninguna spec puede romper estas reglas sin una decisión nueva que las reemplace
 **Aislamiento entre teams**
 
 - Un recurso de otro team responde 404, nunca 403, sea cual sea el rol del actor (D-073).
+- En las rutas de team, un no-miembro recibe el mismo 404 que con un slug inexistente; el 403 queda para un miembro
+  cuyo rol no permite la acción (D-105).
 
 **Dinero**
 
@@ -74,7 +76,8 @@ Ninguna spec puede romper estas reglas sin una decisión nueva que las reemplace
 ## 4. Matriz de permisos por rol
 
 Resume las policies y las decisiones de roles (D-003, D-077). Donde una celda depende de una condición, la condición
-está en la columna de notas.
+está en la columna de notas. Un usuario que no es miembro del team recibe 404 en todas sus rutas; el 403 queda para un
+miembro cuyo rol no permite la acción (D-105).
 
 | Acción                                                                                    | Owner | Admin |  Member  | Viewer | Notas                                                            |
 | ----------------------------------------------------------------------------------------- | :---: | :---: | :------: | :----: | ---------------------------------------------------------------- |
@@ -100,14 +103,16 @@ está en la columna de notas.
 
 ## 5. Criterios de calidad
 
-- **Tests primero.** Todo cambio de código empieza por un test que falla.
+- **Tests primero,** según el nivel de la tarea (D-106).
 - **Tests de feature con Pest** sobre PostgreSQL real, nunca SQLite.
 - **Frontend y E2E:** cada criterio se prueba en el nivel más barato: Vitest para funciones puras, Pest feature para
-  HTTP y tests de navegador solo para lo que necesita layout o JavaScript (D-094).
-- **Accesibilidad:** toda la UI cumple WCAG 2.2 AA, y se verifica con tests, no solo con axe (D-095).
+  HTTP y tests de navegador solo para lo que necesita layout o JavaScript (D-094). Los tests de navegador corren solo
+  en CI, y las tareas nuevas verifican layout y JavaScript con el checklist manual (D-108).
+- **Accesibilidad:** toda la UI cumple WCAG 2.2 AA, y se verifica con tests, no solo con axe (D-095). En las tareas
+  nuevas, la verificación con teclado es manual (D-108).
 - **Rutas de error:** cada test de error comprueba que saldos y filas quedaron intactos.
 - **Mutation checks:** los tests que protegen seguridad o dinero se validan rompiendo a propósito el código que
-  protegen, confirmando que fallan y revirtiendo.
+  protegen, confirmando que fallan y revirtiendo (D-106).
 - **Tests cross-team** con el rol más privilegiado como actor, para que un chequeo de rol no esconda un filtro de team
   ausente (D-073).
 - **Sin umbral de cobertura** (D-088).

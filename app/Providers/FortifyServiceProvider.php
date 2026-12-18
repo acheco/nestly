@@ -68,9 +68,12 @@ class FortifyServiceProvider extends ServiceProvider
             'teamInvitation' => $this->teamInvitation($request),
         ]));
 
+        // D-107: every authentication screen gets the session status, so a 419 that ends on it can
+        // show the session-expired notice inline (D-104).
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/ResetPassword', [
             'email' => $request->email,
             'token' => $request->route('token'),
+            'status' => $request->session()->get('status'),
         ]));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/ForgotPassword', [
@@ -83,11 +86,16 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::registerView(fn (Request $request) => Inertia::render('auth/Register', [
             'teamInvitation' => $this->teamInvitation($request),
+            'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
+        Fortify::twoFactorChallengeView(fn (Request $request) => Inertia::render('auth/TwoFactorChallenge', [
+            'status' => $request->session()->get('status'),
+        ]));
 
-        Fortify::confirmPasswordView(fn () => Inertia::render('auth/ConfirmPassword'));
+        Fortify::confirmPasswordView(fn (Request $request) => Inertia::render('auth/ConfirmPassword', [
+            'status' => $request->session()->get('status'),
+        ]));
     }
 
     /**

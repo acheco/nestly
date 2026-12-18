@@ -12,12 +12,20 @@ const root = fileURLToPath(new URL('../../resources/js', import.meta.url));
 // shadcn-vue vendor code, translated after v1.0 (specs/backlog.md).
 const excludedFolders = ['components/ui/'];
 
+// Vendor files already translated, scanned anyway so a shadcn-vue update that
+// brings their English text back fails here (spec 001, task 7.7: WCAG 3.1.2).
+const translatedVendorFiles = ['components/ui/sheet/SheetContent.vue'];
+
 const scannedFiles = (
     readdirSync(root, { recursive: true, encoding: 'utf8' }) as string[]
 )
     .map((path) => path.replaceAll('\\', '/'))
     .filter((path) => path.endsWith('.vue'))
-    .filter((path) => !excludedFolders.some((dir) => path.startsWith(dir)))
+    .filter(
+        (path) =>
+            translatedVendorFiles.includes(path) ||
+            !excludedFolders.some((dir) => path.startsWith(dir)),
+    )
     .sort();
 
 describe('untranslated text in resources/js templates', () => {
@@ -25,7 +33,7 @@ describe('untranslated text in resources/js templates', () => {
         expect(scannedFiles).toContain('pages/teams/Edit.vue');
         expect(
             scannedFiles.filter((path) => path.startsWith('components/ui/')),
-        ).toEqual([]);
+        ).toEqual(translatedVendorFiles);
     });
 
     it('shows no text outside t()', () => {
