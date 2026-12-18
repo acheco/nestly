@@ -157,9 +157,10 @@ bloquear la cuenta para que esta comprobación siga valiendo. El plan lo deja an
     - `accounts.archive` (`POST accounts/{account}/archive`)
     - `accounts.unarchive` (`DELETE accounts/{account}/archive`)
     - `accounts.destroy` (`DELETE accounts/{account}`)
-- **Pausa en los archivados masivos:** D-052 dice «si la cuenta se archiva», sin distinguir cómo. La pausa va en un solo
-  sitio, `RecurringExpense::pauseForAccounts(Team, list<string>)` (un `update` masivo de `active = false`), y la llaman
-  `ArchiveAccountAction`, `RemoveTeamMemberAction` y `ChangeTeamMemberRoleAction`.
+- **Pausa de recurrentes (D-052):** solo en `ArchiveAccountAction`, con un `update` de `active = false` sobre los
+  recurrentes de la cuenta. Los archivados masivos de D-016 y D-017 solo tocan cuentas privadas, que no pueden tener
+  recurrentes: un recurrente es un gasto, y D-011 no admite gastos en cuentas privadas. La spec de recurrentes tendrá
+  que rechazarlos (backlog).
 
 ## Fases
 
@@ -256,7 +257,8 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
     4. Resolver la cuenta con `Account::findOrFail` en vez de hacerlo a través del team → fallan los tests de 404.
     5. Pasar `visibility` del request al update → falla el test de la visibilidad.
     6. Quitar el 422 de cuenta archivada → falla su test.
-    7. Quitar la regla de nombre del Form Request → falla el test de ese camino, y el del índice sigue en verde.
+    7. Quitar la regla de nombre del Form Request → falla el test que prueba esa regla de forma aislada, o que distingue
+       los dos caminos por algo observable (lo concreta el plan de la tarea). El test del índice sigue en verde.
     8. Quitar la entrada de `MAP` → falla el test del índice.
     9. Traducir cualquier `23505` sin mirar `MAP` (por ejemplo, devolver la excepción con el campo `name` cuando
        `constraintName()` da `null`) → falla el test del slug de `teams`.
@@ -265,8 +267,7 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
 
 - `AccountPolicy::unarchive`, `ArchiveAccountAction`, `UnarchiveAccountAction`, `DeleteAccountAction`, sus rutas y los
   métodos del controller.
-- **Archivar:** se admite con cualquier saldo, y pausa los recurrentes con `RecurringExpense::pauseForAccounts`, que
-  también llaman `RemoveTeamMemberAction` y `ChangeTeamMemberRoleAction`.
+- **Archivar:** se admite con cualquier saldo, y pausa los recurrentes de la cuenta.
 - **Desarchivar:** no reanuda los recurrentes.
 - **Eliminar:** solo sin movimientos ni recurrentes (activos o pausados). Si no, 422 con un mensaje que propone
   archivar. Una cuenta archivada que cumpla las condiciones se puede eliminar.
@@ -276,7 +277,7 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
     - una privada archivada por D-016 o D-017: el dueño que vuelve como member la desarchiva, y el owner del team recibe
       403;
     - archivar con saldo distinto de cero;
-    - la pausa, en los tres caminos;
+    - archivar pausa los recurrentes de la cuenta;
     - desarchivar no reanuda;
     - eliminar con movimientos, y aparte con un recurrente pausado: 422 y la fila sigue existiendo;
     - eliminar una archivada vacía;
@@ -285,7 +286,7 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
     1. Hacer que `unarchive` devuelva `true` → fallan los tests de rol.
     2. Quitar la comprobación de movimientos en el borrado → el test pasa a dar 500 por la FK y falla.
     3. Quitar la comprobación de recurrentes → falla su test.
-    4. Quitar la llamada a `pauseForAccounts` en cada camino → falla cada test de pausa.
+    4. Quitar la pausa de `ArchiveAccountAction` → falla el test de la pausa.
     5. Reanudar los recurrentes al desarchivar → falla el test.
     6. Resolver la cuenta fuera del team → fallan los tests de 404.
 
@@ -320,7 +321,8 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
 
 ### Fase 5a · Pantalla de cuentas: servidor (R12, R13). Nivel 1: privacidad
 
-- `AccountController::index` carga `withExists('transactions')`.
+- `AccountController::index` carga `withExists('transactions')` y envía la prop `currencies` (la lista del config)
+  para el diálogo de crear.
 - `AccountResource` expone `can.unarchive` y `hasMovements`. `hasMovements` es `null` salvo que el usuario tenga
   `can.update` sobre la cuenta, para no filtrar la actividad de una privada ajena (D-080, D-112).
 - Un `AccountTotals` calcula el total por moneda con BCMath, solo con las cuentas activas que pasan `viewBalance`. El
@@ -342,7 +344,8 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
 
 - **Glosario:** antes de escribir textos, la tarea propone los términos de D-099 que faltan: archivar/desarchivar, los
   cinco tipos de cuenta y la visibilidad.
-- `AccountController::index` deja de enviar `currency` (D-084), en la misma tarea que la vista.
+- `AccountController::index` deja de usar la moneda del team para formatear (D-084), en la misma tarea que la vista: la
+  prop `currency` pasa a `defaultCurrency`, que solo rellena el diálogo de crear (R4).
 - **`accounts/Index.vue`:**
     - las cuentas activas y, aparte, las archivadas, con `formatMoney` en la moneda de cada cuenta;
     - los totales por moneda;
@@ -350,7 +353,7 @@ Las fases van en secuencia estricta: cada una empieza cuando la anterior está m
     - el `<h1>` y el breadcrumb con `t()`.
 - Diálogos de crear y editar, con los campos de solo lectura explicados.
 - Confirmaciones de archivar, desarchivar y eliminar, y toasts.
-- Campo de moneda en `teams/Edit.vue`.
+- Campo de moneda en `teams/Edit.vue`, con la lista que `TeamController::edit` envía como prop `currencies`.
 - **Tests:** las guardas de traducciones. Sin tests de navegador (D-108).
 - **Checklist manual** en el resumen (en español): claro y oscuro, 375 px y 1280 px, recorrido con teclado, foco al
   cerrar los diálogos, axe.

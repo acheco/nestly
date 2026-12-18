@@ -77,6 +77,13 @@ D-052 pide pausar el recurrente cuando su cuenta se archiva y avisar a los owner
 implementa la pausa. El aviso va en la spec de recurrentes, que tiene que decidir el canal: hoy la única notificación es
 el correo de invitación, y no hay tabla `notifications`.
 
+## Recurrentes en cuentas privadas (D-011)
+
+Un recurrente es un gasto, y D-011 no admite gastos en cuentas privadas. Hoy nada lo impide en el esquema, pero no hay
+rutas de recurrentes. La spec de recurrentes tiene que rechazar un recurrente sobre una cuenta privada. La spec 002
+cuenta con ello: solo pausa recurrentes al archivar una cuenta con `ArchiveAccountAction`, no en los archivados de
+D-016 y D-017.
+
 ## Moneda en el gasto de los budgets (D-040, D-084)
 
 `spent` todavía no existe. Cuando lo cree la spec de budgets, tiene que sumar solo las transacciones de cuentas en la
