@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Team;
 use App\Observers\TeamObserver;
+use App\Support\Currencies;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Currencies::assertConfigured();
         $this->configureDefaults();
         $this->configureErrorPages();
         Team::observe(TeamObserver::class);

@@ -39,7 +39,7 @@
 
 Rama: `feat/002-currencies`.
 
-1. [ ] **Configuración de monedas (R1).**
+1. [x] **Configuración de monedas (R1).**
     - **Test (Pest feature):** con `nestly.default_currency` fuera de `nestly.currencies`, la comprobación del arranque
       lanza un `RuntimeException` con un mensaje claro; con la configuración por defecto, no.
     - **Después:**
