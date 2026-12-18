@@ -208,10 +208,13 @@ o deja de comprobar la membresía, los tests nuevos fallan.
        capa base de `app.css` y las variantes `motion-reduce:`. _Implementado de otra forma, aprobada en el plan de la
        tarea: un `:focus-visible` sin capa en `app.css` (gana a los `outline-none` de `components/ui` sin tocarlos) y
        una regla global `@media (prefers-reduced-motion: reduce)` en lugar de variantes `motion-reduce:`._
-7. [ ] **Foco no tapado y tamaño de objetivos.** Tests (navegador): en ancho móvil, cada elemento enfocado queda por
-       encima de la barra inferior (2.4.11); pestañas y botones táctiles de al menos 24×24 px (2.5.8);
-       `assertNoAccessibilityIssues` en las páginas de la 001; el botón de cierre del `Sheet` de "Más" se anuncia en
-       español (WCAG 3.1.2). Después, los ajustes que hagan falta.
+7. [x] **Foco no tapado, tamaño de objetivos y textos accesibles (D-108).** Sin tests de navegador nuevos. Tests
+       (Vitest): la guarda de textos sin `t()` escanea `components/ui/sheet/SheetContent.vue`, y su cierre se anuncia
+       «Cerrar» (WCAG 3.1.2); una guarda nueva rechaza `tabindex` positivos en las plantillas (2.4.3). Después: el
+       cierre del Sheet traducido y de 24×24 px, `Heading` con nivel configurable y `<h1>` en Inicio, sin `tabindex`
+       positivos en Login y Register, y `scroll-padding-bottom` bajo `md` para que la barra no tape el foco (2.4.11).
+       Verificación manual (checklist): recorrido con Tab a 375 px, objetivos de 24×24 px (2.5.8) y axe DevTools en
+       los dos temas, en móvil y en escritorio. Replanteada por D-108; el texto anterior pedía tests de navegador.
 
 **PR:**
 

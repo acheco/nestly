@@ -227,14 +227,20 @@ verde. Prioridad baja: no toca dinero, aislamiento ni privacidad.
 comprobación de membresía) responden 200 a un no-miembro; las demás rutas de team caen en el 403 del Gate del
 controller. Evaluar en la 002 si deben autorizar también en el controller (defensa en profundidad).
 
-## `tabindex` positivos en el login (WCAG 2.4.3)
+## ~~`tabindex` positivos en el login (WCAG 2.4.3)~~
+
+Resuelto en la tarea 7.7 de la spec 001: Login y Register ya no tienen `tabindex` positivos, y una guarda de Vitest
+(`tests/js/positiveTabindex.test.ts`) los rechaza en todas las plantillas.
 
 `pages/auth/Login.vue`, que viene del starter kit, da `tabindex` positivos a sus campos y enlaces (el email lleva
 `:tabindex="1"` y los enlaces `tabindex="5"`). Eso los adelanta en el orden de tabulación al logo y al botón de llave
 de acceso, que van antes en la página, y rompe el orden natural del foco (WCAG 2.4.3, Orden del foco). Lo encontró el
 recorrido con Tab de la tarea 7.6. Evaluar en la 7.7 o en la revisión de alcance.
 
-## Inicio sin `<h1>` (spec 001, tarea 7.7)
+## ~~Inicio sin `<h1>` (spec 001, tarea 7.7)~~
+
+Resuelto en la 7.7: `Heading.vue` acepta `level="h1"`, e Inicio lo usa. Queda pendiente `pages/accounts/Index.vue`,
+que tampoco tiene `<h1>` y no entra en la 001: se resuelve la próxima vez que se toque esa página.
 
 Inicio muestra el nombre del team con `Heading.vue`, que pinta un `<h2>`, así que la página no tiene `<h1>`. La regla
 de axe `page-has-heading-one` es `moderate` (`best-practice`, axe v4.10.3) y `assertNoAccessibilityIssues()` con su

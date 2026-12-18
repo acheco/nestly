@@ -19,10 +19,10 @@ withDefaults(defineProps<Props>(), {
 
 <template>
     <!--
-        Spec 001, R9: --bottom-nav-height is the bar's height, defined only here. Below md the
-        content reserves it plus the safe area, so the bar never covers the end of the page.
+        Spec 001, R9: --bottom-nav-height is the bar's height, defined only in app.css. Below md
+        the content reserves it plus the safe area, so the bar never covers the end of the page.
     -->
-    <AppShell variant="sidebar" class="[--bottom-nav-height:4rem]">
+    <AppShell variant="sidebar">
         <AppSidebar />
         <AppContent
             variant="sidebar"

@@ -53,7 +53,6 @@ defineOptions({
                     type="text"
                     required
                     autofocus
-                    :tabindex="1"
                     autocomplete="name"
                     name="name"
                     :placeholder="t('Full name')"
@@ -67,7 +66,6 @@ defineOptions({
                     id="email"
                     type="email"
                     required
-                    :tabindex="2"
                     autocomplete="email"
                     name="email"
                     :placeholder="t('email@example.com')"
@@ -80,7 +78,6 @@ defineOptions({
                 <PasswordInput
                     id="password"
                     required
-                    :tabindex="3"
                     autocomplete="new-password"
                     name="password"
                     :placeholder="t('Password')"
@@ -96,7 +93,6 @@ defineOptions({
                 <PasswordInput
                     id="password_confirmation"
                     required
-                    :tabindex="4"
                     autocomplete="new-password"
                     name="password_confirmation"
                     :placeholder="t('Confirm password')"
@@ -108,7 +104,6 @@ defineOptions({
             <Button
                 type="submit"
                 class="mt-2 w-full"
-                tabindex="5"
                 :disabled="processing"
                 data-test="register-user-button"
             >
@@ -130,7 +125,6 @@ defineOptions({
                         : login()
                 "
                 class="underline underline-offset-4"
-                :tabindex="6"
                 data-test="team-invitation-login-link"
             >
                 {{ t('Log in') }}

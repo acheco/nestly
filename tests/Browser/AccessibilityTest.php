@@ -23,8 +23,9 @@ function tabThroughPage(mixed $page, array $keySelectors, int $limit = 60): arra
     $visited = [];
 
     // The walk starts where the page leaves the focus: on the body, or on an autofocused field
-    // (the login email, which has tabindex="1" and so is also first in the Tab order). That
-    // element counts as the first one visited; Tab then goes on from it.
+    // (the login email). That element counts as the first one visited; Tab then goes on from it,
+    // so elements before an autofocused field in the DOM (the login logo and passkey button) are
+    // not visited.
     for ($presses = 0; $presses <= $limit; $presses++) {
         if ($presses > 0 || $page->script('() => document.activeElement === document.body')) {
             pressKey($page, 'Tab');

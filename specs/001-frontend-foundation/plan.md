@@ -174,6 +174,10 @@ En `resources/css/app.css`, la tabla de R4 se define como variables propias (`--
           cerrar).
         - `dialog/DialogScrollContent.vue`: `sm:rounded-lg` → `sm:rounded-2xl` en el contenedor del diálogo (no en el
           botón de cerrar).
+        - `sheet/SheetContent.vue` (tarea 7.7): el texto `sr-only` del botón de cerrar pasa a `t('Close')` (WCAG
+          3.1.2), y el botón mide 24×24 px (`inline-flex size-6 items-center justify-center`, WCAG 2.5.8). Un update
+          de shadcn-vue lo sobrescribiría, y la guarda de textos sin `t()` (`tests/js/untranslatedText.test.ts`, que
+          escanea este archivo aunque esté en `components/ui`) lo detectaría.
 - **Fuentes:** `bunny('Inter', { weights: [400, 500, 600] })` y `bunny('JetBrains Mono', { weights: [500] })` en
   `vite.config.ts`, en lugar de Instrument Sans. Una utilidad `font-amount` aplica JetBrains Mono con
   `tabular-nums`.
