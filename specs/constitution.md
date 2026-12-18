@@ -79,27 +79,27 @@ Resume las policies y las decisiones de roles (D-003, D-077). Donde una celda de
 está en la columna de notas. Un usuario que no es miembro del team recibe 404 en todas sus rutas; el 403 queda para un
 miembro cuyo rol no permite la acción (D-105).
 
-| Acción                                                                                    | Owner | Admin |  Member  | Viewer | Notas                                                            |
-| ----------------------------------------------------------------------------------------- | :---: | :---: | :------: | :----: | ---------------------------------------------------------------- |
-| Ver el team y sus datos financieros                                                       |  Sí   |  Sí   |    Sí    |   Sí   | Salvo lo privado de otros (D-011, D-080)                         |
-| Ver nombre y moneda de cualquier cuenta                                                   |  Sí   |  Sí   |    Sí    |   Sí   | También de las privadas (D-084)                                  |
-| Ver saldo de una cuenta privada                                                           |   —   |   —   |    —     |   —    | Solo su dueño (D-011)                                            |
-| Editar el team                                                                            |  Sí   |  Sí   |    No    |   No   |                                                                  |
-| Eliminar el team                                                                          |  Sí   |  No   |    No    |   No   | Nunca un team personal (D-082)                                   |
-| Salir del team                                                                            |  No   |  Sí   |    Sí    |   Sí   | Nunca de un team personal (D-081, D-082)                         |
-| Invitar miembros                                                                          |  Sí   |  Sí   |    No    |   No   | Admin: solo member y viewer. Nadie como owner (D-077)            |
-| Cancelar invitaciones                                                                     |  Sí   |  Sí   |    No    |   No   | Admin: solo de member y viewer (D-077)                           |
-| Cambiar el rol de un miembro                                                              |  Sí   |  Sí   |    No    |   No   | Admin: solo entre member y viewer. Nadie el del owner            |
-| Eliminar miembros                                                                         |  Sí   |  Sí   |    No    |   No   | Admin: solo member y viewer (D-077)                              |
-| Gestionar cuentas del team                                                                |  Sí   |  Sí   |    No    |   No   | Eliminar solo sin movimientos; si no, archivar (D-015)           |
-| Crear una cuenta privada                                                                  |  Sí   |  Sí   |    Sí    |   No   | No en teams personales (D-013)                                   |
-| Gestionar una cuenta privada                                                              |   —   |   —   |    —     |   —    | Solo su dueño, mientras sea al menos member                      |
-| Gestionar categorías                                                                      |  Sí   |  Sí   |    No    |   No   | Las de sistema solo se archivan (D-083)                          |
-| Gestionar budgets y recurrentes                                                           |  Sí   |  Sí   |    No    |   No   |                                                                  |
-| Registrar transacciones y transferencias                                                  |  Sí   |  Sí   |    Sí    |   No   | Desde una cuenta privada, solo su dueño (D-079)                  |
-| Editar o borrar transacciones                                                             |  Sí   |  Sí   | Propias  |   No   |                                                                  |
-| Editar una transferencia que sale de una cuenta privada                                   |   —   |   —   |    —     |   —    | Solo su dueño, ni owner ni admin (D-079)                         |
-| Editar una transferencia hacia una cuenta privada, o borrar cualquiera con cuenta privada |  Sí   |  Sí   | Ver nota |   No   | Member: si es el creador o el dueño de la cuenta privada (D-021) |
+| Acción                                                                                    | Owner | Admin |  Member  | Viewer | Notas                                                                        |
+| ----------------------------------------------------------------------------------------- | :---: | :---: | :------: | :----: | ---------------------------------------------------------------------------- |
+| Ver el team y sus datos financieros                                                       |  Sí   |  Sí   |    Sí    |   Sí   | Salvo lo privado de otros (D-011, D-080)                                     |
+| Ver nombre y moneda de cualquier cuenta                                                   |  Sí   |  Sí   |    Sí    |   Sí   | También de las privadas (D-084)                                              |
+| Ver saldo de una cuenta privada                                                           |   —   |   —   |    —     |   —    | Solo su dueño (D-011)                                                        |
+| Editar el team                                                                            |  Sí   |  Sí   |    No    |   No   | También su moneda (D-113)                                                    |
+| Eliminar el team                                                                          |  Sí   |  No   |    No    |   No   | Nunca un team personal (D-082)                                               |
+| Salir del team                                                                            |  No   |  Sí   |    Sí    |   Sí   | Nunca de un team personal (D-081, D-082)                                     |
+| Invitar miembros                                                                          |  Sí   |  Sí   |    No    |   No   | Admin: solo member y viewer. Nadie como owner (D-077)                        |
+| Cancelar invitaciones                                                                     |  Sí   |  Sí   |    No    |   No   | Admin: solo de member y viewer (D-077)                                       |
+| Cambiar el rol de un miembro                                                              |  Sí   |  Sí   |    No    |   No   | Admin: solo entre member y viewer. Nadie el del owner                        |
+| Eliminar miembros                                                                         |  Sí   |  Sí   |    No    |   No   | Admin: solo member y viewer (D-077)                                          |
+| Gestionar cuentas del team: crear, editar, archivar, desarchivar y eliminar               |  Sí   |  Sí   |    No    |   No   | Eliminar solo sin movimientos ni recurrentes; si no, archivar (D-015, D-109) |
+| Crear una cuenta privada                                                                  |  Sí   |  Sí   |    Sí    |   No   | No en teams personales (D-013)                                               |
+| Gestionar una cuenta privada                                                              |   —   |   —   |    —     |   —    | Solo su dueño, mientras sea al menos member                                  |
+| Gestionar categorías                                                                      |  Sí   |  Sí   |    No    |   No   | Las de sistema solo se archivan (D-083)                                      |
+| Gestionar budgets y recurrentes                                                           |  Sí   |  Sí   |    No    |   No   |                                                                              |
+| Registrar transacciones y transferencias                                                  |  Sí   |  Sí   |    Sí    |   No   | Desde una cuenta privada, solo su dueño (D-079)                              |
+| Editar o borrar transacciones                                                             |  Sí   |  Sí   | Propias  |   No   |                                                                              |
+| Editar una transferencia que sale de una cuenta privada                                   |   —   |   —   |    —     |   —    | Solo su dueño, ni owner ni admin (D-079)                                     |
+| Editar una transferencia hacia una cuenta privada, o borrar cualquiera con cuenta privada |  Sí   |  Sí   | Ver nota |   No   | Member: si es el creador o el dueño de la cuenta privada (D-021)             |
 
 ## 5. Criterios de calidad
 
