@@ -119,7 +119,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
 
 ### D-084 · Moneda por cuenta
 - **Fecha:** 2026-11-05
-- **Estado:** aprobada. Se implementa en la spec `002-accounts`; el detalle está en `specs/backlog.md`.
+- **Estado:** aprobada. Se implementa en la spec `002-accounts`; el detalle está en `specs/002-accounts/spec.md`.
 - **Contexto:** `teams.currency` existe con USD por defecto, pero nadie la elige ni la valida, y solo el seeder la cambia. Una familia puede tener cuentas en varias monedas, por ejemplo DOP y USD, y una moneda por team no lo permite.
 - **Decisión:**
     - **Moneda de la cuenta:** cada cuenta tiene una moneda ISO 4217, obligatoria al crearla. Solo se aceptan las de la lista `config('nestly.currencies')` (hoy DOP, USD y EUR), que se amplía añadiendo una línea. Quedan fuera las monedas con más de 2 decimales, porque los montos son `decimal(14,2)`.
@@ -135,6 +135,66 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - La reconciliación solo exige montos iguales en las dos patas si sus cuentas tienen la misma moneda.
     - `AccountController::index` deja de formatear todas las cuentas con la moneda del team.
     - ERD, TRD y PRD reciben una nota que remite aquí donde hablen de una moneda por team (D-071).
+
+### D-109 · Archivar, desarchivar y eliminar cuentas
+- **Fecha:** 2026-12-18
+- **Estado:** aprobada (2026-12-18).
+- **Contexto:** D-015 dice cuándo se elimina una cuenta y cuándo se archiva, pero no si se puede desarchivar ni qué admite una cuenta archivada. `RemoveTeamMemberAction` dice en un comentario que el dueño puede reactivar sus privadas si vuelve, y D-017 lo dice solo para el viewer que vuelve a member. Además, una cuenta sin movimientos puede tener gastos recurrentes que le apuntan con una FK `RESTRICT`.
+- **Decisión:**
+    - **Desarchivar:** lo puede hacer quien puede archivar (la misma regla que `AccountPolicy::archive`). Una cuenta privada solo la desarchiva su dueño, mientras sea al menos member del team. Esto amplía D-016 y D-017 a cualquier vuelta al team.
+    - **Una cuenta archivada es de solo lectura:** no admite movimientos nuevos, y no se puede editar ni borrar ningún movimiento que la toque, tampoco una pata de transferencia. Para corregir algo, se desarchiva primero.
+    - **Archivar con saldo:** se permite con cualquier saldo, también distinto de cero. La confirmación muestra el saldo a quien lo puede ver y avisa de que queda congelado.
+    - **Eliminar:** además de lo que pide D-015 (sin movimientos), la cuenta no puede tener gastos recurrentes, ni activos ni pausados. Si los tiene, la action responde 422 y la salida es archivar (D-052 pausa el recurrente).
+- **Consecuencias:**
+    - Límite aceptado: una transferencia entre una cuenta del team y una privada archivada cuyo dueño ya no es miembro no la puede borrar nadie, tampoco el admin aunque D-021 se lo permita, porque solo su dueño la puede desarchivar. La transferencia sigue siendo historial del team.
+    - Las actions de transacciones y transferencias rechazan con 422 cualquier escritura que toque una cuenta archivada. Hay que comprobar si alguna lo hace ya.
+    - `AccountPolicy` gana `unarchive` con la misma regla que `archive`, o `archive` cubre los dos sentidos. Lo decide el plan.
+    - El comentario de `RemoveTeamMemberAction` pasa a citar D-109.
+    - Constitución §4: la fila «Gestionar cuentas del team» incluye desarchivar y remite a D-109.
+
+### D-110 · Qué se puede editar de una cuenta
+- **Fecha:** 2026-12-18
+- **Estado:** aprobada (2026-12-18).
+- **Contexto:** la spec 002 crea la edición de cuentas. D-084 ya fija que la moneda solo se cambia mientras la cuenta no tiene movimientos. Faltan el resto de campos.
+- **Decisión:**
+    - **Nombre y tipo:** se pueden editar siempre. No afectan al dinero.
+    - **Saldo inicial:** solo se edita mientras la cuenta no tiene movimientos, igual que la moneda (D-084). Después, la action rechaza el cambio con 422. Para corregir el saldo, se registra un movimiento.
+    - **Visibilidad (team ↔ privada):** no se puede cambiar después de crear la cuenta. Pasarla de team a privada ocultaría historial que el team ya veía, y al revés expondría movimientos privados (D-080).
+    - **Signo del saldo:** se permite un saldo inicial o actual negativo en cualquier tipo de cuenta (sobregiro, tarjeta de crédito), sin validación de signo.
+- **Consecuencias:**
+    - D-078 no cambia: `current_balance` solo se mueve con `applyTransaction`. Editar `initial_balance` sin movimientos actualiza los dos saldos en la misma escritura, porque son iguales. El plan confirma que `BalanceReconciler` lo da por coherente.
+    - La UI marca como de solo lectura los campos que no se pueden editar y explica por qué.
+    - Constitución: sin cambios.
+
+### D-111 · Nombre de cuenta único por team
+- **Fecha:** 2026-12-18
+- **Estado:** aprobada (2026-12-18).
+- **Contexto:** el nombre de todas las cuentas, también de las privadas, lo ve todo el team (D-011). Dos cuentas con el mismo nombre se confunden en las listas y en los formularios de transferencia.
+- **Decisión:** el nombre de una cuenta es único dentro de su team, sin distinguir mayúsculas y contando las archivadas, para que desarchivar nunca cree un duplicado.
+- **Consecuencias:**
+    - Se aplica en dos capas: la validación del Form Request y un índice único en PostgreSQL sobre `(team_id, lower(name))`. Como un usuario puede violar la constraint, necesita su entrada en `ConstraintViolations::MAP` y su mensaje traducido.
+    - Antes de crear el índice, la migración aborta si encuentra duplicados (mismo patrón que D-074).
+    - Constitución: sin cambios.
+
+### D-112 · Totales en la lista de cuentas
+- **Fecha:** 2026-12-18
+- **Estado:** aprobada (2026-12-18).
+- **Contexto:** con moneda por cuenta (D-084) no hay un total único, y el saldo de las privadas ajenas no se puede ver (D-011).
+- **Decisión:** la lista muestra un total por moneda, que suma solo las cuentas activas cuyo saldo puede ver el usuario. Las archivadas no suman. Las privadas ajenas no suman ni dejan pista de su existencia en el total.
+- **Consecuencias:**
+    - El total se calcula en el servidor con la misma comprobación que `viewBalance`, no en el cliente sumando lo que llega.
+    - Un test comprueba que el total de un miembro no cambia cuando cambia el saldo de una privada ajena.
+    - Constitución: sin cambios.
+
+### D-113 · Quién edita la moneda del team
+- **Fecha:** 2026-12-18
+- **Estado:** aprobada (2026-12-18).
+- **Contexto:** D-084 hace de `teams.currency` la moneda por defecto, editable siempre, pero no dice quién la edita. Hoy `SaveTeamRequest` no la acepta.
+- **Decisión:** la editan los mismos roles que editan el team (owner y admin, según `TeamPolicy::update`), desde la pantalla de ajustes del team. La validación usa la lista de D-084.
+- **Consecuencias:**
+    - `SaveTeamRequest` y la action que guarda el team aceptan `currency`. `teams/Edit` añade el campo.
+    - Cambiarla no toca ninguna cuenta (D-084).
+    - Constitución: si la matriz tiene la fila «Editar el team», la nota remite a D-113.
 
 ---
 
@@ -589,8 +649,6 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - CLAUDE.md:
         - El párrafo «Frontend tests» explica que la suite `Browser` solo corre en CI y con `composer test:browser`.
         - En la línea del checklist, «browser tests stay for what D-094 and D-095 require» pasa a «tasks add no browser tests (D-108); keyboard and accessibility checks go in the checklist».
-
-
 
 ---
 

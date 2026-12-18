@@ -2,60 +2,19 @@
 
 Trabajo identificado que todavía no tiene spec.
 
-## Spec `002-accounts`
+## ~~Spec `002-accounts`~~
 
-Además de crear, editar, archivar y eliminar cuentas (D-014, D-015), la spec implementa la moneda por cuenta de D-084.
-Lo que hay que tocar:
+Pasa a `specs/002-accounts/spec.md` (aprobada el 2026-12-18), que recoge todo lo que había aquí y las decisiones D-109
+a D-113.
 
-**Configuración**
+## Detalle de cuenta con movimientos
 
-- `config/nestly.php` nuevo, con `currencies` (lista de monedas soportadas: DOP, USD, EUR) y `default_currency`, leída
-  de `NESTLY_DEFAULT_CURRENCY`. `.env.example` la fija en DOP. `default_currency` tiene que estar en la lista.
-- Validar el código de moneda contra esa lista en los Form Requests, sin dependencias nuevas (D-072).
+Una página por cuenta con su lista de movimientos. La spec 002 la deja fuera: va en la spec de transacciones, que es la
+que crea las pantallas de movimientos.
 
-**Teams**
+## Color e icono de cuenta
 
-- `teams.currency` se mantiene sin renombrar, como moneda por defecto. Los teams nuevos, incluido el personal del
-  registro, toman `config('nestly.default_currency')`, no el `default('USD')` de la migración.
-- Editable siempre, validada contra la lista. Cambiarla no afecta a las cuentas existentes.
-
-**Cuentas**
-
-- Migración: `accounts.currency char(3) NOT NULL` con `CHECK (currency ~ '^[A-Z]{3}$')`. Las filas existentes se
-  rellenan con la moneda de su team.
-- La action de crear cuenta exige la moneda; el formulario la rellena por defecto con `teams.currency`.
-- La action de editar cuenta rechaza con 422 un cambio de moneda si la cuenta tiene movimientos.
-- `AccountResource` expone `currency`, también en cuentas privadas: es visible para el team, como el nombre.
-- `AccountController::index` deja de enviar `$current_team->currency`, e `accounts/Index.vue` formatea cada cuenta con
-  su moneda.
-
-**Transferencias**
-
-- `StoreTransferRequest`, `UpdateTransferRequest`, `CreateTransferData` y `UpdateTransferData` añaden `to_amount`
-  opcional, con las mismas reglas que `amount`.
-- `TransferRules`: con la misma moneda, si se omite `to_amount` se copia `amount`, y si es distinto da 422. Con monedas
-  distintas, `to_amount` es obligatorio. Al editar, la regla se valida contra las cuentas nuevas, porque cambiar una
-  cuenta puede cambiar el par de monedas.
-- `CreateTransferAction` y `UpdateTransferAction` escriben `to_amount` en la pata de ingreso y lo aplican al saldo de la
-  cuenta destino. `DeleteTransferAction` ya revierte cada pata con su propio monto y no cambia.
-- Helpers de `tests/Pest.php`: `transferData`, `recordTransfer` y `transferLegs`.
-
-**Reconciliación**
-
-- `BalanceReconciler::brokenGroupsFor` marca `AmountMismatch` solo si las dos cuentas tienen la misma moneda
-  (`COUNT(DISTINCT a.currency) = 1 AND COUNT(DISTINCT t.amount) <> 1`). Sigue siendo SQL independiente de las actions.
-- El cálculo de saldos no cambia: cada cuenta suma solo sus filas.
-
-**Budgets** (todavía sin rutas)
-
-- `budgets.currency char(3) NOT NULL`. La exclusión `budgets_no_overlap` añade `currency WITH =`: un budget por
-  categoría, moneda y periodo. Revisar si su entrada en `ConstraintViolations::MAP` cambia.
-- `spent` (D-040) suma solo transacciones de cuentas de la moneda del budget.
-
-**Seeders y docs**
-
-- `DemoSeeder` asigna la moneda de cada cuenta en vez de cambiar `teams.currency`.
-- Notas en ERD, TRD y PRD donde hablen de una moneda por team (D-071).
+No existen en el esquema y la spec 002 los deja fuera. Se evalúan para v1.1.
 
 ## Concurrencia
 
@@ -108,6 +67,9 @@ estas preguntas:
 
 A resolver también: `audit_logs.user_agent` es `varchar(255)`, así que un user agent más largo daría error al insertar.
 Hoy no pasa porque nada escribe en esa columna.
+
+**Auditoría de cuentas** (spec 002): registrar en `audit_logs` crear, editar, archivar, desarchivar y eliminar cuentas,
+junto con el `TODO(audit)` de `RemoveTeamMemberAction`. La spec 002 no lo incluye.
 
 ## Zona horaria del usuario
 
@@ -211,7 +173,7 @@ el idioma de la página es español). Se dejan para después de v1.0. Lista de u
 
 ## Textos de la app en `<script>` sin traducir
 
-- El breadcrumb de `pages/accounts/Index.vue` (`title: 'Accounts'`) no pasa por `t()`.
+- ~~El breadcrumb de `pages/accounts/Index.vue` (`title: 'Accounts'`) no pasa por `t()`.~~ Pasa a la spec 002 (R12).
 - La guarda de traducciones (`tests/js/untranslatedText.test.ts`) solo revisa plantillas, así que se le escapan los
   strings visibles que están en `<script>` (breadcrumbs, títulos, toasts). Pendiente de decidir cómo cubrirlo.
 
@@ -225,7 +187,8 @@ verde. Prioridad baja: no toca dinero, aislamiento ni privacidad.
 
 `dashboard` y `teams.edit` solo dependen de `EnsureTeamMembership`. Con el mutation check 6b de la 7.2a (sin la
 comprobación de membresía) responden 200 a un no-miembro; las demás rutas de team caen en el 403 del Gate del
-controller. Evaluar en la 002 si deben autorizar también en el controller (defensa en profundidad).
+controller. Evaluar si deben autorizar también en el controller (defensa en profundidad). La spec 002 lo deja fuera
+porque no es de cuentas.
 
 ## ~~`tabindex` positivos en el login (WCAG 2.4.3)~~
 
@@ -240,7 +203,7 @@ recorrido con Tab de la tarea 7.6. Evaluar en la 7.7 o en la revisión de alcanc
 ## ~~Inicio sin `<h1>` (spec 001, tarea 7.7)~~
 
 Resuelto en la 7.7: `Heading.vue` acepta `level="h1"`, e Inicio lo usa. Queda pendiente `pages/accounts/Index.vue`,
-que tampoco tiene `<h1>` y no entra en la 001: se resuelve la próxima vez que se toque esa página.
+que tampoco tiene `<h1>` y no entra en la 001: pasa a la spec 002 (R12).
 
 Inicio muestra el nombre del team con `Heading.vue`, que pinta un `<h2>`, así que la página no tiene `<h1>`. La regla
 de axe `page-has-heading-one` es `moderate` (`best-practice`, axe v4.10.3) y `assertNoAccessibilityIssues()` con su
