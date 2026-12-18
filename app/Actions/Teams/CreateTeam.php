@@ -18,6 +18,8 @@ class CreateTeam
             $team = Team::create([
                 'name' => $name,
                 'is_personal' => $isPersonal,
+                // Spec 002, R2 (D-084): the column has no default, so every team gets it here.
+                'currency' => config('nestly.default_currency'),
             ]);
 
             $membership = $team->memberships()->create([

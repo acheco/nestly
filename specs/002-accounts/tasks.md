@@ -46,7 +46,7 @@ Rama: `feat/002-currencies`.
         - `config/nestly.php` (DOP, USD, EUR);
         - `NESTLY_DEFAULT_CURRENCY=DOP` en `.env.example`;
         - un método propio en `AppServiceProvider`, llamado desde `boot`.
-2. [ ] **Moneda por defecto del team (R2).**
+2. [x] **Moneda por defecto del team (R2).**
     - **Tests:** un team creado con `CreateTeam`, y el team personal del registro, toman
       `config('nestly.default_currency')`.
     - **Después:** `CreateTeam` fija `currency`, y `TeamFactory` usa el mismo valor.
