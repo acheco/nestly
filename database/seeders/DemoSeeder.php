@@ -81,6 +81,7 @@ class DemoSeeder extends Seeder
 
         $team->budgets()->create([
             'category_id' => $categorias['Comida']->id,
+            'currency' => 'DOP',
             'limit_amount' => '3000.00',
             'period' => 'monthly',
             'start_date' => now()->startOfMonth(),
@@ -218,6 +219,7 @@ class DemoSeeder extends Seeder
         // Budget compartido de Vivienda.
         $team->budgets()->create([
             'category_id' => $categorias['Vivienda']->id,
+            'currency' => 'DOP',
             'limit_amount' => '8000.00',
             'period' => 'monthly',
             'start_date' => now()->startOfMonth(),

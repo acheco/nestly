@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property string $team_id
  * @property string $category_id
+ * @property string $currency
  * @property numeric-string $limit_amount
  * @property BudgetPeriod $period
  * @property string|null $start_date
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $rollover
  * @property string|null $created_by
  */
-#[Fillable(['team_id', 'category_id', 'limit_amount', 'period', 'start_date', 'end_date', 'rollover', 'created_by'])]
+#[Fillable(['team_id', 'category_id', 'currency', 'limit_amount', 'period', 'start_date', 'end_date', 'rollover', 'created_by'])]
 class Budget extends Model
 {
     /** @use HasFactory<BudgetFactory> */

@@ -75,13 +75,16 @@ Rama: `feat/002-currencies`.
         - `currency` como `sometimes` en `SaveTeamRequest`;
         - `TeamController::update` la guarda dentro de su `DB::transaction`.
     - **Mutation checks:** MC 1.2 y MC 1.3 (quitar el `Gate::authorize` de `TeamController.php:108`).
-5. [ ] **Moneda de los budgets (R11).**
+5. [x] **Moneda de los budgets (R11).**
     - **Tests de esquema:**
         - el backfill rellena cada budget con la moneda de su team (un team en DOP y otro en USD);
         - dos budgets de la misma categoría y periodo en monedas distintas se aceptan;
-        - en la misma moneda, `budgets_no_overlap` los rechaza.
-    - **Después:** la migración, que recrea la exclusión con `currency WITH =`. `Budget` añade `currency` a
-      `fillable`, y su factory lo rellena.
+        - en la misma moneda, `budgets_no_overlap` los rechaza;
+        - un budget sin moneda lo rechaza la base de datos (23502);
+        - `budgets_currency_format` rechaza `'usd'` y `'US'` (23514).
+    - **Después:** la migración, que añade el CHECK `budgets_currency_format` y recrea la exclusión con
+      `currency WITH =`. `Budget` añade `currency` a `fillable`, y su factory lo rellena. `DemoSeeder` da moneda a sus
+      budgets.
     - **Mutation checks:** MC 1.4, también en este backfill, y MC 1.5.
 
 **PR:**
