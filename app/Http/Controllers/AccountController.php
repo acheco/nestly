@@ -2,10 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Accounts\CreateAccountAction;
+use App\DTOs\Accounts\CreateAccountData;
+use App\Enums\AccountType;
 use App\Enums\AccountVisibility;
+use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Resources\AccountResource;
 use App\Models\Account;
 use App\Models\Team;
+use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -34,5 +40,25 @@ class AccountController extends Controller
                     && Gate::allows('create', [Account::class, $current_team, AccountVisibility::Private]),
             ],
         ]);
+    }
+
+    public function store(StoreAccountRequest $request, Team $current_team, CreateAccountAction $createAccount): RedirectResponse
+    {
+        $validated = $request->validated();
+        $visibility = AccountVisibility::from($validated['visibility'] ?? AccountVisibility::Team->value);
+
+        Gate::authorize('create', [Account::class, $current_team, $visibility]);
+
+        $createAccount->execute($current_team, $request->user(), new CreateAccountData(
+            name: $validated['name'],
+            type: AccountType::from($validated['type']),
+            currency: $validated['currency'],
+            initial_balance: Money::fromInput($validated['initial_balance'] ?? '0.00'),
+            visibility: $visibility,
+        ));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Account created.')]);
+
+        return to_route('accounts.index', ['current_team' => $current_team->slug]);
     }
 }

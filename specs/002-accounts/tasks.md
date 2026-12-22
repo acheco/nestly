@@ -109,7 +109,7 @@ Rama: `feat/002-account-create-edit`.
 2. [x] **`accounts_type_valid` (D-018).**
     - **Test:** en `ConstraintViolationsTest`, un tipo inválido da 422 en `type`.
     - **Después:** la entrada en `MAP` y su mensaje traducido.
-3. [ ] **Crear una cuenta (R4).**
+3. [x] **Crear una cuenta (R4).**
     - **Tests**, en `POST accounts`:
         - por rol y visibilidad: las cuentas de team, owner y admin; las privadas, todos menos viewer; una privada queda
           con `owner_id` del usuario que la crea;

@@ -42,6 +42,7 @@ Route::prefix('{current_team}')
             ->name('transfers.destroy');
 
         Route::get('accounts', [AccountController::class, 'index'])->name('accounts.index');
+        Route::post('accounts', [AccountController::class, 'store'])->name('accounts.store');
     });
 
 Route::middleware(['auth', 'verified'])->group(function () {
