@@ -499,6 +499,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - team → «equipo»; owner → «propietario»;
     - delete → «eliminar» (nunca «borrar»); remove → «quitar» (sacar algo de donde está: un miembro de un equipo, una llave de acceso de una cuenta);
     - transactions → «transacciones» (nunca «movimientos»);
+    - currency → «moneda»; initial balance → «saldo inicial»; visibility → «visibilidad» (spec 002);
     - passkey → «llave de acceso»; two-factor authentication → «autenticación de dos factores»; recovery code → «código de recuperación»;
     - Dashboard → «Inicio» (D-096); More → «Más» (D-096); Settings → «Ajustes»; Profile → «Perfil»; Security → «Seguridad»; Teams → «Equipos»; Appearance → «Apariencia»;
     - temas: «Claro», «Oscuro», «Sistema»;

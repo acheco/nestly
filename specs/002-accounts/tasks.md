@@ -254,10 +254,9 @@ Rama: `feat/002-accounts-props`. No toca Vue.
 
 Rama: `feat/002-accounts-ui`.
 
-1. [ ] **Glosario (D-099).** Se proponen los términos que faltan: archivar/desarchivar, los cinco tipos de cuenta y la
-       visibilidad (equipo/privada) y «moneda». Se espera aprobación de la decisión antes de usarlos. Después:
-    - `lang/es/validation.php` añade el attribute `'currency' => 'moneda'`, para que el error de la tarea 1.4 diga «El
-      campo moneda…»;
+1. [ ] **Glosario (D-099).** Se proponen los términos que faltan: archivar/desarchivar, los cinco tipos de cuenta y los
+       valores de la visibilidad (equipo/privada). «Moneda», «saldo inicial» y «visibilidad», con sus attributes de
+       validación, ya se añadieron antes de la fase 2. Se espera aprobación de la decisión antes de usarlos. Después:
     - `AccountType::label()` pasa por `__()`, como `TeamRole::label()`, con sus textos en `lang/es.json`;
     - la visibilidad se traduce de la misma forma.
 2. [ ] **Lista de cuentas.**
