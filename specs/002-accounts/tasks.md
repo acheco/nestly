@@ -39,19 +39,19 @@
 
 Rama: `feat/002-currencies`.
 
-1. [ ] **Configuración de monedas (R1).**
+1. [x] **Configuración de monedas (R1).**
     - **Test (Pest feature):** con `nestly.default_currency` fuera de `nestly.currencies`, la comprobación del arranque
       lanza un `RuntimeException` con un mensaje claro; con la configuración por defecto, no.
     - **Después:**
         - `config/nestly.php` (DOP, USD, EUR);
         - `NESTLY_DEFAULT_CURRENCY=DOP` en `.env.example`;
         - un método propio en `AppServiceProvider`, llamado desde `boot`.
-2. [ ] **Moneda por defecto del team (R2).**
+2. [x] **Moneda por defecto del team (R2).**
     - **Tests:** un team creado con `CreateTeam`, y el team personal del registro, toman
       `config('nestly.default_currency')`.
     - **Después:** `CreateTeam` fija `currency`, y `TeamFactory` usa el mismo valor.
     - **Mutation check:** MC 1.1.
-3. [ ] **Moneda de la cuenta (R3, esquema).**
+3. [x] **Moneda de la cuenta (R3, esquema).**
     - **Tests de esquema:**
         - `accounts_currency_format` rechaza `'usd'` y `'US'`;
         - el backfill, con el patrón de `DeleteOwnerInvitationsMigrationTest` (`down()`, crear filas, `up()`), rellena
@@ -63,24 +63,28 @@ Rama: `feat/002-currencies`.
         - `AccountResource` expone `currency`;
         - `DemoSeeder` da moneda a sus cuentas.
     - **Mutation check:** MC 1.4.
-4. [ ] **Editar la moneda del team (R2, D-113).**
+4. [x] **Editar la moneda del team (R2, D-113).**
     - **Tests**, en `PATCH settings/teams/{team}`:
         - owner y admin la cambian; member y viewer reciben 403;
         - una moneda que no está en la lista da 422 en `currency`;
         - cambiarla no cambia la moneda de ninguna cuenta;
+        - editar solo el nombre conserva la moneda (un team en USD sigue en USD);
         - crear un team sin `currency` sigue funcionando.
     - **Después:**
         - una regla de moneda compartida, `Rule::in(config('nestly.currencies'))`, sin dependencias nuevas (D-072);
         - `currency` como `sometimes` en `SaveTeamRequest`;
         - `TeamController::update` la guarda dentro de su `DB::transaction`.
     - **Mutation checks:** MC 1.2 y MC 1.3 (quitar el `Gate::authorize` de `TeamController.php:108`).
-5. [ ] **Moneda de los budgets (R11).**
+5. [x] **Moneda de los budgets (R11).**
     - **Tests de esquema:**
         - el backfill rellena cada budget con la moneda de su team (un team en DOP y otro en USD);
         - dos budgets de la misma categoría y periodo en monedas distintas se aceptan;
-        - en la misma moneda, `budgets_no_overlap` los rechaza.
-    - **Después:** la migración, que recrea la exclusión con `currency WITH =`. `Budget` añade `currency` a
-      `fillable`, y su factory lo rellena.
+        - en la misma moneda, `budgets_no_overlap` los rechaza;
+        - un budget sin moneda lo rechaza la base de datos (23502);
+        - `budgets_currency_format` rechaza `'usd'` y `'US'` (23514).
+    - **Después:** la migración, que añade el CHECK `budgets_currency_format` y recrea la exclusión con
+      `currency WITH =`. `Budget` añade `currency` a `fillable`, y su factory lo rellena. `DemoSeeder` da moneda a sus
+      budgets.
     - **Mutation checks:** MC 1.4, también en este backfill, y MC 1.5.
 
 **PR:**
@@ -251,7 +255,9 @@ Rama: `feat/002-accounts-props`. No toca Vue.
 Rama: `feat/002-accounts-ui`.
 
 1. [ ] **Glosario (D-099).** Se proponen los términos que faltan: archivar/desarchivar, los cinco tipos de cuenta y la
-       visibilidad (equipo/privada). Se espera aprobación de la decisión antes de usarlos. Después:
+       visibilidad (equipo/privada) y «moneda». Se espera aprobación de la decisión antes de usarlos. Después:
+    - `lang/es/validation.php` añade el attribute `'currency' => 'moneda'`, para que el error de la tarea 1.4 diga «El
+      campo moneda…»;
     - `AccountType::label()` pasa por `__()`, como `TeamRole::label()`, con sus textos en `lang/es.json`;
     - la visibilidad se traduce de la misma forma.
 2. [ ] **Lista de cuentas.**

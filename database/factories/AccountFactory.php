@@ -22,6 +22,7 @@ class AccountFactory extends Factory
         return [
             'name' => fake()->randomElement(['Cuenta Nómina', 'Ahorro', 'Efectivo']),
             'type' => AccountType::Checking,
+            'currency' => config('nestly.default_currency'),
             'initial_balance' => fake()->randomFloat(2, 500, 20000),
             'visibility' => AccountVisibility::Team,
             'archived' => false,

@@ -25,6 +25,8 @@ class AccountResource extends JsonResource
             'name' => $this->name,
             'type' => $this->type->value,
             'visibility' => $this->visibility->value,
+            // D-084: the currency of a private account is visible to the team, like its name.
+            'currency' => $this->currency,
             'archived' => $this->archived,
             'owner' => $this->owner ? ['id' => $this->owner->id, 'name' => $this->owner->name] : null,
             'initialBalance' => $canSeeBalance ? $this->initial_balance : null,

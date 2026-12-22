@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property string $team_id
  * @property string $name
+ * @property string $currency
  * @property AccountType $type
  * @property bool $archived
  * @property numeric-string $initial_balance
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property AccountVisibility $visibility
  * @property string|null $owner_id
  */
-#[Fillable(['team_id', 'name', 'type', 'initial_balance', 'visibility', 'owner_id'])]
+#[Fillable(['team_id', 'name', 'type', 'currency', 'initial_balance', 'visibility', 'owner_id'])]
 class Account extends Model
 {
     /**

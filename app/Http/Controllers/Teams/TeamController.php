@@ -110,7 +110,9 @@ class TeamController extends Controller
         $team = DB::transaction(function () use ($request, $team) {
             $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
 
-            $team->update(['name' => $request->validated('name')]);
+            // Spec 002, R2 (D-113): currency only when sent, so a rename keeps it. It never
+            // touches the accounts, which keep their own currency (D-084).
+            $team->update($request->safe()->only(['name', 'currency']));
 
             return $team;
         });

@@ -70,6 +70,7 @@ test('an account is serialized with the expected shape', function () {
                 ->where('name', 'A Joint')
                 ->where('type', $this->teamAccount->type->value)
                 ->where('visibility', 'team')
+                ->where('currency', 'DOP')
                 ->where('archived', false)
                 ->where('owner', null)
                 ->where('initialBalance', '1000.00')
@@ -99,6 +100,8 @@ test('other members see the name of a private account but not its balance', func
         ->assertInertia(fn (Assert $page) => $page
             ->where('accounts.1.name', 'B Member savings')
             ->where('accounts.1.owner.id', $this->member->id)
+            // D-084: the currency of a private account is visible to the team, like its name.
+            ->where('accounts.1.currency', 'DOP')
             ->where('accounts.1.initialBalance', null)
             ->where('accounts.1.currentBalance', null)
         );
