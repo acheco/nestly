@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 use RuntimeException;
 
 final class Currencies
@@ -23,5 +25,17 @@ final class Currencies
                 implode(', ', $supported),
             ));
         }
+    }
+
+    /**
+     * Spec 002, R1: the shared validation rule for every currency a request receives. It reads
+     * the config on each call, so the list in use is always the configured one.
+     */
+    public static function rule(): In
+    {
+        /** @var list<string> $supported */
+        $supported = config('nestly.currencies');
+
+        return Rule::in($supported);
     }
 }
