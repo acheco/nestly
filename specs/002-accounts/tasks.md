@@ -128,7 +128,7 @@ Rama: `feat/002-account-create-edit`.
       dos caminos por algo observable. El plan de la tarea lo concreta.
     - **Al cerrar la tarea**, se propone la nota de estado de D-014 («implementada…», que sustituye a la línea de
       `decisions.md:99`) y se espera aprobación.
-4. [ ] **Editar una cuenta (R3, R5).**
+4. [x] **Editar una cuenta (R3, R5).**
     - **Tests**, en `PATCH accounts/{account}`:
         - por rol: una cuenta de team la editan owner y admin; una privada, solo su dueño; el owner del team recibe 403
           sobre una privada ajena;

@@ -43,6 +43,9 @@ Route::prefix('{current_team}')
 
         Route::get('accounts', [AccountController::class, 'index'])->name('accounts.index');
         Route::post('accounts', [AccountController::class, 'store'])->name('accounts.store');
+        Route::patch('accounts/{account}', [AccountController::class, 'update'])
+            ->scopeBindings()
+            ->name('accounts.update');
     });
 
 Route::middleware(['auth', 'verified'])->group(function () {
