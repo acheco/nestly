@@ -270,6 +270,8 @@ Rama: `feat/002-accounts-ui`.
     - La página tiene un `<h1>` y su breadcrumb pasa por `t()`.
 3. [ ] **Diálogos de crear y editar.**
     - Los errores de validación y los 422 de negocio se muestran en su campo.
+    - El 422 de cuenta archivada llega en la clave `account`, que no es un campo del formulario: el diálogo lo muestra
+      como error general.
     - La visibilidad solo aparece en teams familiares, y «privada» solo con `can.createPrivateAccount`.
     - Al editar, la visibilidad siempre, y la moneda y el saldo inicial cuando `hasMovements` es `true`, se muestran
       como de solo lectura y explican por qué.

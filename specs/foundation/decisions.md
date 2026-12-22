@@ -165,6 +165,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - D-078 no cambia: `current_balance` solo se mueve con `applyTransaction`. Editar `initial_balance` sin movimientos actualiza los dos saldos en la misma escritura, porque son iguales. El plan confirma que `BalanceReconciler` lo da por coherente.
     - La UI marca como de solo lectura los campos que no se pueden editar y explica por qué.
     - Constitución: sin cambios.
+- **Nota (2026-12-22):** reenviar el mismo valor no es un cambio. Con transacciones, currency e initial_balance solo dan 422 si el valor cambia; los montos se comparan con BCMath (spec 002, R3 y R5).
 
 ### D-111 · Nombre de cuenta único por team
 - **Fecha:** 2026-12-18

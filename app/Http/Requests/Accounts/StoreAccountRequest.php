@@ -36,8 +36,9 @@ class StoreAccountRequest extends FormRequest
             'currency' => ['required', 'string', Currencies::rule()],
             // D-110: any account can start below zero.
             'initial_balance' => ['nullable', 'numeric', 'decimal:0,2', 'min:-'.Money::MAX, 'max:'.Money::MAX],
-            // R4: the form only shows it in family teams; missing means a team account.
-            'visibility' => ['nullable', Rule::enum(AccountVisibility::class)],
+            // R4: the form shows it only in family teams, so there it is required. In a personal team
+            // it is optional, and missing means a team account.
+            'visibility' => [Rule::requiredIf(! $team->is_personal), 'nullable', Rule::enum(AccountVisibility::class)],
         ];
     }
 }

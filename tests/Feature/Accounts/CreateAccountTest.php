@@ -112,6 +112,44 @@ test('without a visibility the account is a team account', function () {
     expect($personal->accounts()->sole()->visibility)->toBe(AccountVisibility::Team);
 });
 
+// R4: a family team shows the visibility field, so the request must carry it.
+test('in a family team the visibility is required', function (bool $sendNull) {
+    $owner = teamUser($this->team, TeamRole::Owner);
+    $payload = ($this->payload)();
+
+    if ($sendNull) {
+        $payload['visibility'] = null;
+    } else {
+        unset($payload['visibility']);
+    }
+
+    $this->actingAs($owner)
+        ->post(route('accounts.store', $this->team), $payload)
+        ->assertSessionHasErrors([
+            'visibility' => __('validation.required', ['attribute' => __('validation.attributes.visibility')]),
+        ]);
+
+    expect($this->team->accounts()->exists())->toBeFalse();
+})->with([
+    'sent as null' => [true],
+    'left out' => [false],
+]);
+
+// R4: the initial balance defaults to zero.
+test('without an initial balance both balances start at zero', function () {
+    $owner = teamUser($this->team, TeamRole::Owner);
+    $payload = ($this->payload)();
+    unset($payload['initial_balance']);
+
+    $this->actingAs($owner)
+        ->post(route('accounts.store', $this->team), $payload)
+        ->assertSessionHasNoErrors();
+
+    $account = $this->team->accounts()->sole();
+    expect($account->initial_balance)->toBe('0.00')
+        ->and($account->current_balance)->toBe('0.00');
+});
+
 // D-110: any account type can start below zero.
 test('a negative initial balance is accepted and the current balance starts equal to it', function () {
     $owner = teamUser($this->team, TeamRole::Owner);

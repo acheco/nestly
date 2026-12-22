@@ -185,7 +185,7 @@ test('with transactions changing both currency and initial balance reports both 
     expect(($this->snapshot)($this->account))->toBe($before);
 });
 
-// Decided by the user: resending the same values is not a change. Amounts compare with BCMath.
+// D-110 (note of 2026-12-22): resending the same values is not a change. Amounts compare with BCMath.
 test('with transactions the same currency and initial balance are accepted', function () {
     recordExpense($this->team, $this->account, $this->member);
 
