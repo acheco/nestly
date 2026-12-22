@@ -96,7 +96,7 @@ Rama: `feat/002-currencies`.
 
 Rama: `feat/002-account-create-edit`.
 
-1. [ ] **Nombre único por team (D-111).**
+1. [x] **Nombre único por team (D-111).**
     - **Tests:**
         - de la migración: con dos cuentas del mismo team cuyo nombre solo cambia en las mayúsculas, aborta con
           `RuntimeException` citando D-111; sin duplicados, crea el índice;
