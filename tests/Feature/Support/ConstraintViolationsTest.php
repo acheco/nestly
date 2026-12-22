@@ -55,6 +55,7 @@ describe('translation', function () {
         'teams_color_hex' => ['23514', 'teams_color_hex', 'color'],
         'categories_kind_valid' => ['23514', 'categories_kind_valid', 'kind'],
         'accounts_team_name_unique' => ['23505', 'accounts_team_name_unique', 'name'],
+        'accounts_type_valid' => ['23514', 'accounts_type_valid', 'type'],
     ]);
 
     test('a localized PostgreSQL message is still recognized', function () {
@@ -130,6 +131,28 @@ describe('against real PostgreSQL errors', function () {
             ->and(ConstraintViolations::toValidationException($exception)?->errors())
             ->toBe(['name' => [__('An account with this name already exists.')]])
             ->and(Account::where('team_id', $team->id)->pluck('name')->all())->toBe(['Ahorro']);
+    });
+
+    test('an unknown account type is translated to type (D-018)', function () {
+        $team = Team::factory()->create();
+
+        // Raw insert: the AccountType cast would reject 'loan' before the database sees it.
+        $exception = ($this->caught)(fn () => DB::transaction(fn () => DB::table('accounts')->insert([
+            'id' => (string) Str::uuid(),
+            'team_id' => $team->id,
+            'name' => 'Préstamo',
+            'type' => 'loan',
+            'currency' => 'EUR',
+            'visibility' => 'team',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ])));
+
+        expect($exception->getCode())->toBe('23514')
+            ->and($exception->getPrevious()?->getMessage())->toContain('accounts_type_valid')
+            ->and(ConstraintViolations::toValidationException($exception)?->errors())
+            ->toBe(['type' => [__('The account type is not valid.')]])
+            ->and(Account::where('team_id', $team->id)->exists())->toBeFalse();
     });
 
     test('a unique violation outside MAP (a repeated team slug) is not translated', function () {

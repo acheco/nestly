@@ -244,6 +244,7 @@
     "The :attribute must be at least :length characters and contain at least one uppercase character, one number, and one special character.": "La :attribute debe tener al menos :length caracteres y contener por lo menos una letra mayúscula, un número y un carácter especial.",
     "The :attribute must be at least :length characters and contain at least one uppercase character.": "La :attribute debe tener al menos :length caracteres y contener por lo menos una letra mayúscula.",
     "The :attribute must be at least :length characters.": "La :attribute debe tener al menos :length caracteres.",
+    "The account type is not valid.": "El tipo de cuenta no es válido.",
     "The accounts must be different.": "Las cuentas deben ser diferentes.",
     "The amount must be greater than zero.": "El monto debe ser mayor que cero.",
     "The category type does not match the transaction. Select a valid category for this record.": "El tipo de categoría no coincide con la transacción. Seleccione una categoría válida para este registro.",

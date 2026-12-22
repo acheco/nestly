@@ -18,6 +18,7 @@ final class ConstraintViolations
         'teams_color_hex' => 'color',
         'categories_kind_valid' => 'kind',
         'accounts_team_name_unique' => 'name',
+        'accounts_type_valid' => 'type',
     ];
 
     public static function toValidationException(QueryException $exception): ?ValidationException
@@ -51,6 +52,7 @@ final class ConstraintViolations
             'teams_color_hex' => __('The color must use the #RRGGBB format.'),
             'categories_kind_valid' => __('The category type is not valid.'),
             'accounts_team_name_unique' => __('An account with this name already exists.'),
+            'accounts_type_valid' => __('The account type is not valid.'),
         };
     }
 

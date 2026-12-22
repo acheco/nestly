@@ -106,7 +106,7 @@ Rama: `feat/002-account-create-edit`.
         - la migración con el índice `accounts_team_name_unique` sobre `(team_id, lower(name))`;
         - `23505` en los códigos de `ConstraintViolations`, más la entrada en `MAP` y su mensaje traducido.
     - **Mutation checks:** MC 2.8 y MC 2.9.
-2. [ ] **`accounts_type_valid` (D-018).**
+2. [x] **`accounts_type_valid` (D-018).**
     - **Test:** en `ConstraintViolationsTest`, un tipo inválido da 422 en `type`.
     - **Después:** la entrada en `MAP` y su mensaje traducido.
 3. [ ] **Crear una cuenta (R4).**
