@@ -17,11 +17,14 @@ final class ConstraintViolations
         'budgets_no_overlap' => 'category_id',
         'teams_color_hex' => 'color',
         'categories_kind_valid' => 'kind',
+        'accounts_team_name_unique' => 'name',
+        'accounts_type_valid' => 'type',
     ];
 
     public static function toValidationException(QueryException $exception): ?ValidationException
     {
-        if (! in_array($exception->getCode(), ['23514', '23P01'], true)) {
+        // 23505 (unique) only through MAP: an unmapped unique index (a team slug, say) stays a 500.
+        if (! in_array($exception->getCode(), ['23514', '23P01', '23505'], true)) {
             return null;
         }
 
@@ -48,6 +51,8 @@ final class ConstraintViolations
             'budgets_no_overlap' => __('A budget already exists for this category in that period.'),
             'teams_color_hex' => __('The color must use the #RRGGBB format.'),
             'categories_kind_valid' => __('The category type is not valid.'),
+            'accounts_team_name_unique' => __('An account with this name already exists.'),
+            'accounts_type_valid' => __('The account type is not valid.'),
         };
     }
 

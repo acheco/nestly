@@ -96,7 +96,7 @@ Rama: `feat/002-currencies`.
 
 Rama: `feat/002-account-create-edit`.
 
-1. [ ] **Nombre único por team (D-111).**
+1. [x] **Nombre único por team (D-111).**
     - **Tests:**
         - de la migración: con dos cuentas del mismo team cuyo nombre solo cambia en las mayúsculas, aborta con
           `RuntimeException` citando D-111; sin duplicados, crea el índice;
@@ -106,10 +106,10 @@ Rama: `feat/002-account-create-edit`.
         - la migración con el índice `accounts_team_name_unique` sobre `(team_id, lower(name))`;
         - `23505` en los códigos de `ConstraintViolations`, más la entrada en `MAP` y su mensaje traducido.
     - **Mutation checks:** MC 2.8 y MC 2.9.
-2. [ ] **`accounts_type_valid` (D-018).**
+2. [x] **`accounts_type_valid` (D-018).**
     - **Test:** en `ConstraintViolationsTest`, un tipo inválido da 422 en `type`.
     - **Después:** la entrada en `MAP` y su mensaje traducido.
-3. [ ] **Crear una cuenta (R4).**
+3. [x] **Crear una cuenta (R4).**
     - **Tests**, en `POST accounts`:
         - por rol y visibilidad: las cuentas de team, owner y admin; las privadas, todos menos viewer; una privada queda
           con `owner_id` del usuario que la crea;
@@ -128,7 +128,7 @@ Rama: `feat/002-account-create-edit`.
       dos caminos por algo observable. El plan de la tarea lo concreta.
     - **Al cerrar la tarea**, se propone la nota de estado de D-014 («implementada…», que sustituye a la línea de
       `decisions.md:99`) y se espera aprobación.
-4. [ ] **Editar una cuenta (R3, R5).**
+4. [x] **Editar una cuenta (R3, R5).**
     - **Tests**, en `PATCH accounts/{account}`:
         - por rol: una cuenta de team la editan owner y admin; una privada, solo su dueño; el owner del team recibe 403
           sobre una privada ajena;
@@ -254,10 +254,9 @@ Rama: `feat/002-accounts-props`. No toca Vue.
 
 Rama: `feat/002-accounts-ui`.
 
-1. [ ] **Glosario (D-099).** Se proponen los términos que faltan: archivar/desarchivar, los cinco tipos de cuenta y la
-       visibilidad (equipo/privada) y «moneda». Se espera aprobación de la decisión antes de usarlos. Después:
-    - `lang/es/validation.php` añade el attribute `'currency' => 'moneda'`, para que el error de la tarea 1.4 diga «El
-      campo moneda…»;
+1. [ ] **Glosario (D-099).** Se proponen los términos que faltan: archivar/desarchivar, los cinco tipos de cuenta y los
+       valores de la visibilidad (equipo/privada). «Moneda», «saldo inicial» y «visibilidad», con sus attributes de
+       validación, ya se añadieron antes de la fase 2. Se espera aprobación de la decisión antes de usarlos. Después:
     - `AccountType::label()` pasa por `__()`, como `TeamRole::label()`, con sus textos en `lang/es.json`;
     - la visibilidad se traduce de la misma forma.
 2. [ ] **Lista de cuentas.**
@@ -271,6 +270,8 @@ Rama: `feat/002-accounts-ui`.
     - La página tiene un `<h1>` y su breadcrumb pasa por `t()`.
 3. [ ] **Diálogos de crear y editar.**
     - Los errores de validación y los 422 de negocio se muestran en su campo.
+    - El 422 de cuenta archivada llega en la clave `account`, que no es un campo del formulario: el diálogo lo muestra
+      como error general.
     - La visibilidad solo aparece en teams familiares, y «privada» solo con `can.createPrivateAccount`.
     - Al editar, la visibilidad siempre, y la moneda y el saldo inicial cuando `hasMovements` es `true`, se muestran
       como de solo lectura y explican por qué.

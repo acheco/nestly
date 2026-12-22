@@ -96,7 +96,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - La action de crear cuenta rechaza con **422** una cuenta privada en un team personal.
     - El controller expone a la UI el flag `can.createPrivateAccount = ! $team->is_personal && Gate::allows(...)`.
 - **Consecuencia:** el test "private accounts cannot be created in a personal team" comprueba el flag en false. El 422 se cubre con un test propio.
-- **Estado:** parcial. La policy y el flag están implementados. El 422 está pendiente porque la action de crear cuenta aún no existe (spec `002-accounts`); su test está marcado con `->todo()`.
+- **Estado:** implementada. El 422 de cuenta privada en un team personal lo lanza `CreateAccountAction` (spec 002, fase 2).
 
 ### D-015 · Eliminar o archivar cuentas (23 oct 2026)
 - **Decisión:** una cuenta solo se elimina si no tiene movimientos. Si tiene, se archiva.
@@ -165,6 +165,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - D-078 no cambia: `current_balance` solo se mueve con `applyTransaction`. Editar `initial_balance` sin movimientos actualiza los dos saldos en la misma escritura, porque son iguales. El plan confirma que `BalanceReconciler` lo da por coherente.
     - La UI marca como de solo lectura los campos que no se pueden editar y explica por qué.
     - Constitución: sin cambios.
+- **Nota (2026-12-22):** reenviar el mismo valor no es un cambio. Con transacciones, currency e initial_balance solo dan 422 si el valor cambia; los montos se comparan con BCMath (spec 002, R3 y R5).
 
 ### D-111 · Nombre de cuenta único por team
 - **Fecha:** 2026-12-18
@@ -499,6 +500,7 @@ Formato: cada decisión tiene ID, fecha, contexto breve, decisión y consecuenci
     - team → «equipo»; owner → «propietario»;
     - delete → «eliminar» (nunca «borrar»); remove → «quitar» (sacar algo de donde está: un miembro de un equipo, una llave de acceso de una cuenta);
     - transactions → «transacciones» (nunca «movimientos»);
+    - currency → «moneda»; initial balance → «saldo inicial»; visibility → «visibilidad» (spec 002);
     - passkey → «llave de acceso»; two-factor authentication → «autenticación de dos factores»; recovery code → «código de recuperación»;
     - Dashboard → «Inicio» (D-096); More → «Más» (D-096); Settings → «Ajustes»; Profile → «Perfil»; Security → «Seguridad»; Teams → «Equipos»; Appearance → «Apariencia»;
     - temas: «Claro», «Oscuro», «Sistema»;

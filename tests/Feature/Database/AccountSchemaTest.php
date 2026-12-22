@@ -65,6 +65,65 @@ test('an account without a currency is rejected by the database', function () {
         });
 });
 
+/*
+| D-111: an account name is unique within its team, case-insensitively, archived accounts included.
+*/
+test('a repeated name in the same team is rejected by accounts_team_name_unique', function (string $repeated, bool $firstArchived) {
+    ($this->insertRawAccount)(['name' => 'Ahorro', 'archived' => $firstArchived]);
+
+    // Inside DB::transaction (a savepoint here), so the failed insert doesn't abort the test's
+    // transaction and the rows can be checked afterwards.
+    expect(fn () => DB::transaction(fn () => ($this->insertRawAccount)(['name' => $repeated])))
+        ->toThrow(function (QueryException $exception) {
+            // 23505: unique_violation.
+            expect($exception->getCode())->toBe('23505')
+                ->and($exception->getPrevious()?->getMessage())->toContain('accounts_team_name_unique');
+        });
+
+    expect(DB::table('accounts')->where('team_id', $this->team->id)->pluck('name')->all())->toBe(['Ahorro']);
+})->with([
+    'other case' => ['AHORRO', false],
+    'the other one is archived' => ['ahorro', true],
+]);
+
+test('the same name is accepted in different teams', function () {
+    $otherTeam = Team::factory()->create();
+
+    ($this->insertRawAccount)(['name' => 'Ahorro']);
+    ($this->insertRawAccount)(['name' => 'Ahorro', 'team_id' => $otherTeam->id]);
+
+    expect(DB::table('accounts')->where('name', 'Ahorro')->count())->toBe(2);
+});
+
+test('the name index migration aborts when a team already repeats a name', function () {
+    $migration = require database_path('migrations/2026_12_22_120000_add_unique_name_index_to_accounts_table.php');
+    $migration->down();
+
+    ($this->insertRawAccount)(['name' => 'Ahorro']);
+    ($this->insertRawAccount)(['name' => 'AHORRO']);
+
+    expect(fn () => $migration->up())->toThrow(RuntimeException::class, 'D-111');
+
+    expect(DB::table('pg_indexes')->where('indexname', 'accounts_team_name_unique')->exists())->toBeFalse()
+        ->and(DB::table('accounts')->where('team_id', $this->team->id)->pluck('name')->sort()->values()->all())
+        ->toBe(['AHORRO', 'Ahorro']);
+});
+
+test('the name index migration creates the index per team when no team repeats a name', function () {
+    $migration = require database_path('migrations/2026_12_22_120000_add_unique_name_index_to_accounts_table.php');
+    $migration->down();
+
+    ($this->insertRawAccount)(['name' => 'Ahorro']);
+    ($this->insertRawAccount)(['name' => 'Ahorro', 'team_id' => Team::factory()->create()->id]);
+
+    $migration->up();
+
+    expect(DB::table('pg_indexes')->where('indexname', 'accounts_team_name_unique')->value('indexdef'))
+        ->toBeString()
+        ->toContain('UNIQUE INDEX')
+        ->toContain('(team_id, lower((name)::text))');
+});
+
 test('the migration fills each existing account with the currency of its team', function () {
     $migration = require database_path('migrations/2026_12_18_130000_add_currency_to_accounts_table.php');
     $pesos = Team::factory()->create(['currency' => 'DOP']);

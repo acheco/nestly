@@ -20,7 +20,8 @@ class AccountFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->randomElement(['Cuenta Nómina', 'Ahorro', 'Efectivo']),
+            // D-111: names are unique per team, so a team with several factory accounts needs distinct ones.
+            'name' => fake()->randomElement(['Cuenta Nómina', 'Ahorro', 'Efectivo']).' '.fake()->unique()->numberBetween(1, 999_999),
             'type' => AccountType::Checking,
             'currency' => config('nestly.default_currency'),
             'initial_balance' => fake()->randomFloat(2, 500, 20000),

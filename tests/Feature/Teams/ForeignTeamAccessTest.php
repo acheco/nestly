@@ -48,6 +48,8 @@ function foreignTeamAppRoutes(): array
     return [
         'dashboard',
         'accounts.index',
+        'accounts.store',
+        'accounts.update',
         'teams.edit',
         'transactions.store',
         'transactions.update',
@@ -131,6 +133,19 @@ test('the owner of another team gets a 404 on its app routes', function (string 
     $response = match ($routeName) {
         'dashboard' => $this->get(route('dashboard', $this->team)),
         'accounts.index' => $this->get(route('accounts.index', $this->team)),
+        'accounts.store' => $this->post(route('accounts.store', $this->team), [
+            'name' => 'Hijacked account',
+            'type' => 'savings',
+            'currency' => 'EUR',
+            'initial_balance' => '10.00',
+            'visibility' => 'team',
+        ]),
+        'accounts.update' => $this->patch(route('accounts.update', [$this->team, $from]), [
+            'name' => 'Hijacked account',
+            'type' => 'savings',
+            'currency' => 'DOP',
+            'initial_balance' => '1000.00',
+        ]),
         'teams.edit' => $this->get(route('teams.edit', $this->team)),
         'transactions.store' => $this->post(route('transactions.store', $this->team), $transactionPayload),
         'transactions.update' => $this->patch(route('transactions.update', [$this->team, $transaction]), $transactionPayload),
@@ -145,6 +160,8 @@ test('the owner of another team gets a 404 on its app routes', function (string 
         ->and($to->fresh()->current_balance)->toBe('1100.00')
         ->and(Transaction::where('team_id', $this->team->id)->count())->toBe(3)
         ->and($transaction->fresh()->amount)->toBe('100.00')
+        ->and(Account::where('team_id', $this->team->id)->count())->toBe(2)
+        ->and($from->fresh()->name)->toBe($from->name)
         ->and($this->actor->fresh()->current_team_id)->toBe($currentTeamId);
 
     $response->assertNotFound();

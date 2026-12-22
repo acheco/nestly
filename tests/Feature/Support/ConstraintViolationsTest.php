@@ -54,6 +54,8 @@ describe('translation', function () {
         'budgets_no_overlap' => ['23P01', 'budgets_no_overlap', 'category_id'],
         'teams_color_hex' => ['23514', 'teams_color_hex', 'color'],
         'categories_kind_valid' => ['23514', 'categories_kind_valid', 'kind'],
+        'accounts_team_name_unique' => ['23505', 'accounts_team_name_unique', 'name'],
+        'accounts_type_valid' => ['23514', 'accounts_type_valid', 'type'],
     ]);
 
     test('a localized PostgreSQL message is still recognized', function () {
@@ -97,7 +99,6 @@ describe('translation', function () {
         expect(ConstraintViolations::toValidationException(($this->violation)($sqlState, 'transactions_amount_positive')))
             ->toBeNull();
     })->with([
-        'unique violation' => ['23505'],
         'foreign key violation' => ['23503'],
         'invalid text representation' => ['22P02'],
     ]);
@@ -115,6 +116,63 @@ describe('against real PostgreSQL errors', function () {
             ->update(['amount' => '0.00']));
 
         expect(ConstraintViolations::toValidationException($exception)?->errors())->toHaveKey('amount');
+    });
+
+    test('a repeated account name in the same team is translated to name (D-111)', function () {
+        $team = Team::factory()->create();
+        Account::factory()->create(['team_id' => $team->id, 'name' => 'Ahorro']);
+
+        // DB::transaction opens a savepoint, so the rows can still be checked after the failure.
+        $exception = ($this->caught)(fn () => DB::transaction(
+            fn () => Account::factory()->create(['team_id' => $team->id, 'name' => 'ahorro'])
+        ));
+
+        expect($exception->getCode())->toBe('23505')
+            ->and(ConstraintViolations::toValidationException($exception)?->errors())
+            ->toBe(['name' => [__('An account with this name already exists.')]])
+            ->and(Account::where('team_id', $team->id)->pluck('name')->all())->toBe(['Ahorro']);
+    });
+
+    test('an unknown account type is translated to type (D-018)', function () {
+        $team = Team::factory()->create();
+
+        // Raw insert: the AccountType cast would reject 'loan' before the database sees it.
+        $exception = ($this->caught)(fn () => DB::transaction(fn () => DB::table('accounts')->insert([
+            'id' => (string) Str::uuid(),
+            'team_id' => $team->id,
+            'name' => 'Préstamo',
+            'type' => 'loan',
+            'currency' => 'EUR',
+            'visibility' => 'team',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ])));
+
+        expect($exception->getCode())->toBe('23514')
+            ->and($exception->getPrevious()?->getMessage())->toContain('accounts_type_valid')
+            ->and(ConstraintViolations::toValidationException($exception)?->errors())
+            ->toBe(['type' => [__('The account type is not valid.')]])
+            ->and(Account::where('team_id', $team->id)->exists())->toBeFalse();
+    });
+
+    test('a unique violation outside MAP (a repeated team slug) is not translated', function () {
+        // 23505 is translated only for the indexes in MAP; any other unique violation is a bug and stays a 500.
+        $team = Team::factory()->create(['slug' => 'familia']);
+
+        $exception = ($this->caught)(fn () => DB::transaction(fn () => DB::table('teams')->insert([
+            'id' => (string) Str::uuid(),
+            'name' => 'Otra familia',
+            'slug' => $team->slug,
+            'is_personal' => false,
+            'currency' => 'EUR',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ])));
+
+        expect($exception->getCode())->toBe('23505')
+            ->and($exception->getPrevious()?->getMessage())->toContain('teams_slug_unique')
+            ->and(ConstraintViolations::toValidationException($exception))->toBeNull()
+            ->and(Team::where('slug', 'familia')->pluck('id')->all())->toBe([$team->id]);
     });
 
     test('an exclusion violation is translated', function () {
@@ -184,6 +242,21 @@ describe('over HTTP', function () {
         $this->postJson('/_test/constraints/mapped')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('color');
+    });
+
+    test('a repeated account name gets a 422 on name', function () {
+        Account::factory()->create(['team_id' => $this->team->id, 'name' => 'Ahorro']);
+
+        // DB::transaction, like an action: its savepoint keeps the test's transaction usable afterwards.
+        Route::middleware('web')->post('/_test/constraints/unique', function () {
+            DB::transaction(fn () => Account::factory()->create(['team_id' => $this->team->id, 'name' => 'AHORRO']));
+        });
+
+        $this->postJson('/_test/constraints/unique')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name' => __('An account with this name already exists.')]);
+
+        expect(Account::where('team_id', $this->team->id)->pluck('name')->all())->toBe(['Ahorro']);
     });
 
     test('an unmapped constraint stays a 500', function () {
